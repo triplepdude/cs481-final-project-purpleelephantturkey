@@ -1,0 +1,12 @@
+schema: "classroom50/repo-config/v1"
+classroom: "cs481"
+assignment: "final-project"
+owner:
+  username: "PurpleElephantTurkey"
+  id: 253165958
+  accepted_at: "2026-11-04T14:33:30Z"
+source:
+  owner: "eecs-cs481"
+  owner_id: 86251103
+  repo: "cs481-ay271-final-project"
+  branch: "main"
