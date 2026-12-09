@@ -1,7 +1,7 @@
 /*
  * Long Gray Line File System
  * Copyright (C) 2022, 2023 Maria R. Ebling, Ph.D <maria.ebling@westpoint.edu>
- * Copyright (C) 2026 _______fill in your name and email address here_________
+ * Copyright (C) 2026 Leonardo R. Sabetta <leonardo.sabetta@westpoint.edu>
  *
  */
 
@@ -18,6 +18,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <stddef.h>
+#include <pthread.h>
 #include <stdint.h>
 #include <assert.h>
 #include "./grayfs.h"
@@ -28,12 +29,11 @@
 #define FALSE 0
 #define TRUE 1
 
-
 /*
  * Define the root of our file system.
  */
 struct gray_fobj root;
-
+static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 /*
  * Command line options
  *
@@ -86,16 +86,20 @@ static void *grayfs_init(struct fuse_conn_info *conn, struct fuse_config *cfg)
  *           0, if successful
  *     -ENOENT, if file object for path does not exist
  *
- * Note: We use a simplified getattr. See comments in TODO.
+ * Note: We use a simplified getattr.
  */
 static int grayfs_getattr(const char *path, struct stat *stbuf,
                           struct fuse_file_info *fi)
 {
-    // TODO
-    // Find the gray_fobj associated with path using gray_child helper function
-    // Fill in stbuf with its stat information using gray_stat helper function
-    printf("getattr: %s\n", path);
-    return -ENOTSUP;
+    pthread_mutex_lock(&lock);
+    struct gray_fobj *obj = getFileObject(&root, path);
+    if (NULL == obj) {
+        pthread_mutex_unlock(&lock);
+        return -ENOENT;
+    }
+    gray_stat(obj,stbuf);
+    pthread_mutex_unlock(&lock);
+    return 0;
 }
 
 /*
@@ -103,7 +107,7 @@ static int grayfs_getattr(const char *path, struct stat *stbuf,
  */
 static int grayfs_access(const char* path, int mask) {
     // TODO: This function is optional.
-    printf("grayfs_access: %s\n", path);
+    //printf("grayfs_access: %s\n", path);
     return 0;
 }
 
@@ -119,9 +123,50 @@ static int grayfs_access(const char* path, int mask) {
  * This function is required for any reasonable read-write file system
  */
 int grayfs_mkdir(const char *path, mode_t mode) {
-    // TODO
-    printf("grayfs_mkdir: Creating %s\n", path);
-    return -ENOTSUP;
+    pthread_mutex_lock(&lock);
+    if (NULL != getFileObject(&root,path)) {
+        pthread_mutex_unlock(&lock);
+        return -EEXIST;
+    }
+    char *p1 = strdup(path);
+    char *p2 = strdup(path);
+    struct gray_fobj *obj = malloc(sizeof(*obj));
+    if (NULL == obj || NULL == p1 || NULL == p2) {
+        free(obj);
+        free(p1);
+        free(p2);
+        pthread_mutex_unlock(&lock);
+        return -ENOMEM;
+    }
+    if (strlen(gray_basename(p1)) >= GRAY_NAME_SIZE) {
+        free(obj);
+        free(p1);
+        free(p2);
+        pthread_mutex_unlock(&lock);
+        return -ENAMETOOLONG;
+    };
+    init_fobj(obj,GrayDir,gray_basename(p1));
+    obj->mode = S_IFDIR | mode;
+    struct gray_fobj *parent = getFileObject(&root,gray_dirname(p2));
+    if (NULL == parent) {
+        free(obj);
+        free(p1);
+        free(p2);
+        pthread_mutex_unlock(&lock);
+        return -ENOENT;
+    }
+    if (parent->type != GrayDir) {
+        free(obj);
+        free(p1);
+        free(p2);
+        pthread_mutex_unlock(&lock);
+        return -ENOTDIR;
+    }
+    gray_insert(parent,obj);
+    free(p1);
+    free(p2);
+    pthread_mutex_unlock(&lock);
+    return 0;
 }
 
 /* grayfs_rmdir - Remove the directory of the given name
@@ -131,9 +176,23 @@ int grayfs_mkdir(const char *path, mode_t mode) {
  * It should succeed ONLY if the directory is empty except for "." & "..".
  */
 static int grayfs_rmdir(const char *path) {
-    // TODO
-    printf("grayfs_rmdir *%s*\n", path);
-    return -ENOTSUP;
+    pthread_mutex_lock(&lock);
+    struct gray_fobj *obj = getFileObject(&root,path);
+    if (NULL == obj) {
+    pthread_mutex_unlock(&lock);
+    return -ENOENT;        
+    }
+    if (NULL != obj->children) {
+    pthread_mutex_unlock(&lock);
+    return -ENOTEMPTY;
+    }
+    if (&root == obj) {
+    pthread_mutex_unlock(&lock);
+    return -EINVAL;
+    }
+    gray_remove(obj);
+    pthread_mutex_unlock(&lock);
+    return 0;
 }
 
 /*
@@ -155,11 +214,25 @@ static int grayfs_readdir(const char *path, void *buf, fuse_fill_dir_t filler,
                           off_t offset, struct fuse_file_info *fi,
                           enum fuse_readdir_flags flags)
 {
-    // TODO
-    // Ignore the 'flags' parameter
-    // Always send a zero to the filler function's offset
-    printf("grayfs_readdir: *%s*\n", path);
-    return -ENOTSUP;
+    pthread_mutex_lock(&lock);
+    struct gray_fobj *obj = getFileObject(&root,path);
+    if (NULL == obj) {
+        pthread_mutex_unlock(&lock);
+        return -ENOENT;
+    }
+    if (obj->type != GrayDir) {
+        pthread_mutex_unlock(&lock);
+        return -ENOTDIR;
+    }
+    filler(buf, ".",NULL, 0, 0);
+    filler(buf, "..",NULL, 0, 0);
+    struct gray_fobj *child = obj->children;
+    while (NULL != child) {
+        filler(buf,child->name,NULL,0,0);
+        child = child->sibling;
+    }
+    pthread_mutex_unlock(&lock);
+    return 0;
 }
 
 
@@ -174,9 +247,50 @@ static int grayfs_readdir(const char *path, void *buf, fuse_fill_dir_t filler,
  * See the creat(2) man page for details.
  */
 static int grayfs_create(const char *path, mode_t mode, struct fuse_file_info *fi) {
-    // TODO
-    printf("grayfs_create: %s\n", path);
-    return -ENOTSUP;
+    pthread_mutex_lock(&lock);
+    if (NULL != getFileObject(&root,path)) {
+        pthread_mutex_unlock(&lock);
+        return -EEXIST;
+    }
+    char *p1 = strdup(path);
+    char *p2 = strdup(path);
+    struct gray_fobj *obj = malloc(sizeof(*obj));
+    if (NULL == obj || NULL == p1 || NULL == p2) {
+        free(obj);
+        free(p1);
+        free(p2);
+        pthread_mutex_unlock(&lock);
+        return -ENOMEM;
+    }
+    if (strlen(gray_basename(p1)) >= GRAY_NAME_SIZE) {
+        free(obj);
+        free(p1);
+        free(p2);
+        pthread_mutex_unlock(&lock);
+        return -ENAMETOOLONG;
+    };
+    init_fobj(obj,GrayFile,gray_basename(p1));
+    obj->mode = S_IFREG | mode;
+    struct gray_fobj *parent = getFileObject(&root,gray_dirname(p2));
+    if (NULL == parent) {
+        free(obj);
+        free(p1);
+        free(p2);
+        pthread_mutex_unlock(&lock);
+        return -ENOENT;
+    }
+    if (parent->type != GrayDir) {
+        free(obj);
+        free(p1);
+        free(p2);
+        pthread_mutex_unlock(&lock);
+        return -ENOTDIR;
+    }
+    gray_insert(parent,obj);
+    free(p1);
+    free(p2);
+    pthread_mutex_unlock(&lock);
+    return 0;
 }
 
 /*
@@ -186,10 +300,28 @@ static int grayfs_create(const char *path, mode_t mode, struct fuse_file_info *f
 static int grayfs_truncate(const char *path, off_t size,
                            struct fuse_file_info *fi)
 {
-    // TODO: Validate type and size. Call gray_truncate with the old length,
-    // then set the object length to the requested size.
-    printf("grayfs_truncate: path:%s size:%jd\n", path, (intmax_t)size);
-    return -ENOTSUP;
+    pthread_mutex_lock(&lock);
+    struct gray_fobj *obj = getFileObject(&root,path);
+    if (NULL == obj) {
+    pthread_mutex_unlock(&lock);
+    return -ENOENT;
+    }
+    if (obj->type != GrayFile) {
+    pthread_mutex_unlock(&lock);
+    return -EINVAL;
+    }
+    if (size < 0) {
+    pthread_mutex_unlock(&lock);
+    return -EINVAL;
+    }
+    if (size > GRAY_MAX_FILESIZE) {
+    pthread_mutex_unlock(&lock);
+    return -EFBIG;
+    }
+    gray_truncate(obj,size);
+    obj->length = size;
+    pthread_mutex_unlock(&lock);
+    return 0;
 }
 
 /*
@@ -197,16 +329,19 @@ static int grayfs_truncate(const char *path, off_t size,
  * See open(2) man page for details.
  */
 static int grayfs_open(const char *path, struct fuse_file_info *fi) {
-    // TODO
-    /*
-     * Note: A real file system would check that the open flags in
-     * the system call request are permitted based on the mode of
-     * the file. Our simple file system will omit this check, though
-     * implementing this optional feature does not replace any
-     * required callback behavior.
-     */
-    printf("grayfs_open: path:%s\n", path);
-    return -ENOTSUP;
+
+    pthread_mutex_lock(&lock);
+    struct gray_fobj *obj = getFileObject(&root, path);
+    if (NULL == obj) {
+        pthread_mutex_unlock(&lock);
+        return -ENOENT;
+    }
+    if (obj->type != GrayFile) {
+        pthread_mutex_unlock(&lock);
+        return -EINVAL;
+    }
+    pthread_mutex_unlock(&lock);
+    return 0;
 }
 
 /*
@@ -216,11 +351,30 @@ static int grayfs_open(const char *path, struct fuse_file_info *fi) {
 static int grayfs_read(const char *path, char *buf, size_t size, off_t offset,
                        struct fuse_file_info *fi)
 {
-    // TODO: Validate type and offset, then clamp size to the bytes before EOF
-    // before calling gray_read. Return zero at or beyond EOF.
-    // Copy only the returned byte count; do not append a terminator.
-    printf("grayfs_read: path:%s size:%zu, offset: %jd\n", path, size, (intmax_t)offset);
-    return -ENOTSUP;
+    pthread_mutex_lock(&lock);
+    struct gray_fobj *obj = getFileObject(&root, path);
+    if (NULL == obj) {
+        pthread_mutex_unlock(&lock);
+        return -ENOENT;
+    }
+    if (obj->type != GrayFile) {
+        pthread_mutex_unlock(&lock);
+        return -EINVAL;
+    }
+    if (offset < 0) {
+        pthread_mutex_unlock(&lock);
+        return -EINVAL;
+    }
+    if (offset >= obj->length) {
+        pthread_mutex_unlock(&lock);
+        return 0;
+    }
+    if (size > obj->length-offset) {
+        size = obj->length-offset;
+    }
+    int bytes_read = gray_read(obj,buf,offset,size);
+    pthread_mutex_unlock(&lock);
+    return bytes_read;
 }
 
 /*
@@ -229,11 +383,34 @@ static int grayfs_read(const char *path, char *buf, size_t size, off_t offset,
  */
 static int grayfs_write(const char *path, const char *buf, size_t size,
                         off_t offset, struct fuse_file_info *fi) {
-    // TODO: Validate type, offset, and size before calling gray_write.
-    // Pass the old object length; afterward update length for a nonempty write.
-    // buf contains exactly size bytes; it is not a C string.
-    printf("grayfs_write: path:%s size:%zu offset: %jd\n", path, size, (intmax_t)offset);
-    return -ENOTSUP;
+    pthread_mutex_lock(&lock);
+    struct gray_fobj *obj = getFileObject(&root, path);
+    if (NULL == obj) {
+        pthread_mutex_unlock(&lock);
+        return -ENOENT;
+    }
+    if (obj->type != GrayFile) {
+        pthread_mutex_unlock(&lock);
+        return -EINVAL;
+    }
+    if (offset < 0) {
+        pthread_mutex_unlock(&lock);
+        return -EINVAL;
+    }
+    if (0 == size) {
+        pthread_mutex_unlock(&lock);
+        return 0;
+    }
+    if (offset > GRAY_MAX_FILESIZE || size > (GRAY_MAX_FILESIZE - offset)) {
+        pthread_mutex_unlock(&lock);
+        return -EFBIG;
+    } 
+    int bytes_written = gray_write(obj,offset,buf,size);
+    if (bytes_written > 0 && offset + bytes_written > obj->length) {
+        obj->length = offset + bytes_written;
+    }
+    pthread_mutex_unlock(&lock);
+    return bytes_written;
 }
 
 /*
@@ -241,9 +418,19 @@ static int grayfs_write(const char *path, const char *buf, size_t size,
  * See unlink(2) man page for details
  */
 static int grayfs_unlink(const char *path) {
-    // TODO
-    printf("grayfs_unlink: path:%s\n", path);
-    return -ENOTSUP;
+    pthread_mutex_lock(&lock);
+    struct gray_fobj *obj = getFileObject(&root,path);
+    if (NULL == obj) {
+    pthread_mutex_unlock(&lock);
+    return -ENOENT;        
+    }
+    if (obj->type == GrayDir) {
+    pthread_mutex_unlock(&lock);
+    return -EISDIR;
+    }
+    gray_remove(obj);
+    pthread_mutex_unlock(&lock);
+    return 0;
 }
 
 /*
@@ -257,9 +444,53 @@ static int grayfs_unlink(const char *path) {
  */
 
 static int grayfs_rename(const char *from, const char *to, unsigned int flags) {
-    // TODO
-    printf("grayfs_rename: from:%s to:%s flags:%d\n", from, to, flags);
+    pthread_mutex_lock(&lock);
+    char * p1 = strdup(to);
+    char * p2 = strdup(to);
+    if (NULL == p1 || NULL == p2) {
+    free(p1);
+    free(p2);
+    pthread_mutex_unlock(&lock);
+    return -ENOMEM;   
+    }
+    if (strlen(gray_basename(p1)) >= GRAY_NAME_SIZE) {
+        free(p1);
+        free(p2);
+        pthread_mutex_unlock(&lock);
+        return -ENAMETOOLONG;
+    }
+    struct gray_fobj *from_obj = getFileObject(&root,from);
+    if (NULL == from_obj) {
+    free(p1);
+    free(p2);
+    pthread_mutex_unlock(&lock);
+    return -ENOENT;
+    }
+    struct gray_fobj *to_parent = getFileObject(&root, gray_dirname(p2));
+    if (NULL == to_parent) {
+    free(p1);
+    free(p2);
+    pthread_mutex_unlock(&lock);
+    return -ENOENT;
+    }
+    if (from_obj->parent != to_parent) {
+    free(p2);
+    free(p1);
+    pthread_mutex_unlock(&lock);
     return -ENOTSUP;
+    }
+    struct gray_fobj *to_obj = getFileObject(&root, to);
+    if (to_obj != NULL && to_obj != from_obj) {
+    free(p2);
+    free(p1);
+    pthread_mutex_unlock(&lock);
+    return -EEXIST;  
+    }
+    strcpy(from_obj->name,gray_basename(p1));
+    free(p2);
+    free(p1);
+    pthread_mutex_unlock(&lock);
+    return 0;
 }
 
 /*********************************
@@ -275,9 +506,50 @@ static int grayfs_rename(const char *from, const char *to, unsigned int flags) {
  * Ignore the dev number.
  */
 static int grayfs_mknod(const char *path, mode_t mode, dev_t rdev) {
-    // TODO
-    printf("grayfs_mknod: path:%s mode:%d, dev: %d\n", path, (int)mode, (int)rdev);
-    return -ENOTSUP;
+    pthread_mutex_lock(&lock);
+    if (NULL != getFileObject(&root,path)) {
+        pthread_mutex_unlock(&lock);
+        return -EEXIST;
+    }
+    char *p1 = strdup(path);
+    char *p2 = strdup(path);
+    struct gray_fobj *obj = malloc(sizeof(*obj));
+    if (NULL == obj || NULL == p1 || NULL == p2) {
+        free(obj);
+        free(p1);
+        free(p2);
+        pthread_mutex_unlock(&lock);
+        return -ENOMEM;
+    }
+    if (strlen(gray_basename(p1)) >= GRAY_NAME_SIZE) {
+        free(obj);
+        free(p1);
+        free(p2);
+        pthread_mutex_unlock(&lock);
+        return -ENAMETOOLONG;
+    };
+    init_fobj(obj,GrayDev,gray_basename(p1));
+    struct gray_fobj *parent = getFileObject(&root,gray_dirname(p2));
+    if (NULL == parent) {
+        free(obj);
+        free(p1);
+        free(p2);
+        pthread_mutex_unlock(&lock);
+        return -ENOENT;
+    }
+    if (parent->type != GrayDir) {
+        free(obj);
+        free(p1);
+        free(p2);
+        pthread_mutex_unlock(&lock);
+        return -ENOTDIR;
+    }
+    obj->mode = mode;
+    gray_insert(parent,obj);
+    free(p1);
+    free(p2);
+    pthread_mutex_unlock(&lock);
+    return 0;
 }
 
 /*
@@ -297,9 +569,51 @@ static int grayfs_link(const char *from, const char *to) {
  * See the symlink(2) man page for details.
  */
 static int grayfs_symlink(const char *from, const char *to) {
-    // TODO
-    printf("grayfs_symlink: from:%s to:%s\n", from, to);
-    return -ENOTSUP;
+    pthread_mutex_lock(&lock);
+    if (NULL != getFileObject(&root,to)) {
+        pthread_mutex_unlock(&lock);
+        return -EEXIST;
+    }
+    char *p1 = strdup(to);
+    char *p2 = strdup(to);
+    struct gray_fobj *obj = malloc(sizeof(*obj));
+    if (NULL == obj || NULL == p1 || NULL == p2) {
+        free(obj);
+        free(p1);
+        free(p2);
+        pthread_mutex_unlock(&lock);
+        return -ENOMEM;
+    }
+    if (strlen(gray_basename(p1)) >= GRAY_NAME_SIZE || strlen(from) >= GRAY_MAX_FILESIZE) {
+        free(obj);
+        free(p1);
+        free(p2);
+        pthread_mutex_unlock(&lock);
+        return -ENAMETOOLONG;
+    };
+    init_fobj(obj,GrayLink,gray_basename(p1));
+    struct gray_fobj *parent = getFileObject(&root,gray_dirname(p2));
+    if (NULL == parent) {
+        free(obj);
+        free(p1);
+        free(p2);
+        pthread_mutex_unlock(&lock);
+        return -ENOENT;
+    }
+    if (parent->type != GrayDir) {
+        free(obj);
+        free(p1);
+        free(p2);
+        pthread_mutex_unlock(&lock);
+        return -ENOTDIR;
+    }
+    strcpy(obj->content,from);
+    obj->length = strlen(from);
+    gray_insert(parent,obj);
+    free(p1);
+    free(p2);
+    pthread_mutex_unlock(&lock);
+    return 0;
 }
 
 /*
@@ -310,9 +624,20 @@ static int grayfs_symlink(const char *from, const char *to) {
  * size includes the terminator. This differs from ordinary file reads.
  */
 static int grayfs_readlink(const char *path, char *buf, size_t size) {
-    // TODO
-    printf("grayfs_readlink: path:%s size:%zu\n", path, size);
-    return -ENOTSUP;
+    pthread_mutex_lock(&lock);
+    struct gray_fobj *obj = getFileObject(&root,path);
+    if (NULL == obj) {
+        pthread_mutex_unlock(&lock);
+        return -ENOENT;
+    }
+    if (obj->type != GrayLink || size == 0) {
+        pthread_mutex_unlock(&lock);
+        return -EINVAL;
+    }
+    strncpy(buf,obj->content,size-1);
+    buf[size-1] = '\0';
+    pthread_mutex_unlock(&lock);
+    return 0;
 }
 
 /*********************************
@@ -328,9 +653,15 @@ static int grayfs_readlink(const char *path, char *buf, size_t size) {
 static int grayfs_chmod(const char *path, mode_t mode,
                         struct fuse_file_info *fi)
 {
-    // TODO
-    printf("grayfs_chmod: path:%s mode:%d\n", path, (int)mode);
-    return -ENOTSUP;
+    pthread_mutex_lock(&lock);
+    struct gray_fobj *obj = getFileObject(&root,path);
+    if (NULL == obj){
+        pthread_mutex_unlock(&lock);
+        return -ENOENT;
+    }   
+    obj->mode = (obj->mode & S_IFMT) | (mode & 07777);
+    pthread_mutex_unlock(&lock);
+    return 0;
 }
 
 /*
@@ -340,9 +671,20 @@ static int grayfs_chmod(const char *path, mode_t mode,
 static int grayfs_chown(const char *path, uid_t uid, gid_t gid,
                         struct fuse_file_info *fi)
 {
-    // TODO
-    printf("grayfs_chown: path:%s uid:%d, gid: %d\n", path, (int)uid, (int)gid);
-    return -ENOTSUP;
+    pthread_mutex_lock(&lock);
+    struct gray_fobj *obj = getFileObject(&root,path);
+    if (NULL == obj){
+    pthread_mutex_unlock(&lock);
+    return -ENOENT;
+    }
+    if (uid != (uid_t)-1) {
+        obj->user_id = uid;
+    }
+    if (gid != (gid_t)-1) {
+        obj->group_id = gid;
+    }
+    pthread_mutex_unlock(&lock);
+    return 0;
 }
 
 /*
@@ -351,9 +693,29 @@ static int grayfs_chown(const char *path, uid_t uid, gid_t gid,
  */
 static int grayfs_utimens(const char *path, const struct timespec tv[2],
                    struct fuse_file_info *fi) {
-    // TODO
-    printf("grayfs_utimens: %s\n", path);
-    return -ENOTSUP;
+    pthread_mutex_lock(&lock);
+    struct gray_fobj *obj = getFileObject(&root,path);
+    if (NULL == obj){
+    pthread_mutex_unlock(&lock);
+    return -ENOENT;
+    }
+    if (tv[0].tv_nsec == UTIME_NOW) {
+        obj->atime = time(NULL);
+    }
+    else if (tv[0].tv_nsec != UTIME_OMIT) {
+        obj->atime = tv[0].tv_sec;
+    }
+    if (tv[1].tv_nsec == UTIME_NOW) {
+        obj->mtime = time(NULL);
+    }
+    else if (tv[1].tv_nsec != UTIME_OMIT) {
+        obj->mtime = tv[1].tv_sec;
+    }
+    if (tv[0].tv_nsec != UTIME_OMIT || tv[1].tv_nsec != UTIME_OMIT) {
+        updateTimes(obj, 0,0,1);
+    }
+    pthread_mutex_unlock(&lock);
+    return 0;
 }
 
 /*
@@ -395,11 +757,6 @@ static void showUsageMessage(const char *programName)
     printf("\n");
 }
 
-/*
- * TODO
- * Notice that the main function for grayfs has been written for you.
- * No changes required.
- */
 int main(int argc, char *argv[])
 {
     int ret;
