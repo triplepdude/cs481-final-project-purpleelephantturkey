@@ -1,0 +1,7 @@
+experiment,fs,phase,prefill_n,slope_ns_per_position,slope_min,slope_max,rounds_positive,sign_test_p,intercept_us,r2,paired_tail_minus_head_median_us,paired_tail_minus_head_min_us,paired_tail_minus_head_max_us,paired_rounds
+followup_position,grayfs,read,16000,18.71,18.66,18.78,10/10,0.0020,-9.94,0.9911,224.56,223.88,225.41,10
+followup_position,grayfs,unlink,16000,15.64,15.56,15.71,10/10,0.0020,-5.18,0.9339,187.66,186.75,188.48,10
+followup_position,tmpfs,read,16000,0.00,-0.00,0.01,7/10,0.3438,1.65,0.0520,0.01,-0.04,0.11,10
+followup_position,tmpfs,unlink,16000,-0.00,-0.01,0.02,4/10,0.7539,1.81,0.0002,-0.05,-0.15,0.27,10
+followup_position,ext4,read,16000,0.00,0.00,0.01,10/10,0.0020,1.85,0.2152,0.04,0.01,0.07,10
+followup_position,ext4,unlink,16000,0.04,0.01,0.07,10/10,0.0020,5.02,0.7408,0.47,0.13,0.80,10

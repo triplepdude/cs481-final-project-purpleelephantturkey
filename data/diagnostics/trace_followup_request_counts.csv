@@ -1,0 +1,14 @@
+phase,kind,name,count,timed_ops,per_op
+read,fuse_request,FORGET,1,3,0.33
+read,fuse_request,LOOKUP,3,3,1.00
+read,fuse_request,OPEN,3,3,1.00
+read,fuse_request,READ,3,3,1.00
+read,fuse_request,RELEASE,3,3,1.00
+read,grayfs_callback,getattr,3,3,1.00
+read,grayfs_callback,open,3,3,1.00
+read,grayfs_callback,read,3,3,1.00
+unlink,fuse_request,FORGET,3,3,1.00
+unlink,fuse_request,LOOKUP,3,3,1.00
+unlink,fuse_request,UNLINK,3,3,1.00
+unlink,grayfs_callback,getattr,3,3,1.00
+unlink,grayfs_callback,unlink,3,3,1.00

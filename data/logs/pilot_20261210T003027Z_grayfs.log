@@ -1,0 +1,30 @@
+
+### 2026-12-10T00:30:27Z taskset -c 4 /home/cadets/leonardo.sabetta/cs481-final-project-purpleelephantturkey/src/grayfs -s -f /data/CS481/cadets/leonardo.sabetta/gfs
+GrayFS Booting...
+Grayfs Up and Running!
+### daemon exit status 0
+
+### 2026-12-10T00:31:06Z taskset -c 4 /home/cadets/leonardo.sabetta/cs481-final-project-purpleelephantturkey/src/grayfs -s -f /data/CS481/cadets/leonardo.sabetta/gfs
+GrayFS Booting...
+Grayfs Up and Running!
+### daemon exit status 0
+
+### 2026-12-10T00:31:18Z taskset -c 4 /home/cadets/leonardo.sabetta/cs481-final-project-purpleelephantturkey/src/grayfs -s -f /data/CS481/cadets/leonardo.sabetta/gfs
+GrayFS Booting...
+Grayfs Up and Running!
+### daemon exit status 0
+
+### 2026-12-10T00:31:39Z taskset -c 4 /home/cadets/leonardo.sabetta/cs481-final-project-purpleelephantturkey/src/grayfs -s -f /data/CS481/cadets/leonardo.sabetta/gfs
+GrayFS Booting...
+Grayfs Up and Running!
+### daemon exit status 0
+
+### 2026-12-10T00:32:03Z taskset -c 4 /home/cadets/leonardo.sabetta/cs481-final-project-purpleelephantturkey/src/grayfs -s -f /data/CS481/cadets/leonardo.sabetta/gfs
+GrayFS Booting...
+Grayfs Up and Running!
+### daemon exit status 0
+
+### 2026-12-10T00:32:30Z taskset -c 4 /home/cadets/leonardo.sabetta/cs481-final-project-purpleelephantturkey/src/grayfs -s -f /data/CS481/cadets/leonardo.sabetta/gfs
+GrayFS Booting...
+Grayfs Up and Running!
+### daemon exit status 0

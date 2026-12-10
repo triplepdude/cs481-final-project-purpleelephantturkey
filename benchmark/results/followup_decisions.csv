@@ -1,0 +1,16 @@
+followup,fs,phase,empty_us,decoy_minus_empty_us,same_minus_empty_us,initial_16000_minus_0_us,decoy_vs_empty_pct,same_vs_empty_pct,share_pct,control_us,head16000_minus_control_us,head16000_vs_control_pct,tail_minus_head_us,threshold_us,middle_vs_initial6000_pct,tail_vs_initial12000_pct,outcome
+decoy,grayfs,create,44.330,1.001,480.314,480.124,2.26,1083.50,0.21,,,,,,,,H1 supported
+decoy,grayfs,read,34.325,-0.898,296.967,296.488,-2.62,865.17,-0.30,,,,,,,,H1 supported
+decoy,grayfs,unlink,9.117,-0.087,260.209,260.065,-0.96,2854.18,-0.03,,,,,,,,H1 supported
+decoy,tmpfs,create,6.340,0.058,0.042,0.009,0.91,0.66,,,,,,,,,as predicted (both within 5%)
+decoy,tmpfs,read,1.644,-0.043,-0.031,-0.056,-2.62,-1.89,,,,,,,,,as predicted (both within 5%)
+decoy,tmpfs,unlink,1.752,-0.070,-0.034,-0.043,-3.98,-1.91,,,,,,,,,as predicted (both within 5%)
+decoy,ext4,create,9.733,0.043,0.395,0.368,0.45,4.05,,,,,,,,,as predicted (both within 5%)
+decoy,ext4,read,1.828,-0.034,-0.038,-0.056,-1.85,-2.10,,,,,,,,,as predicted (both within 5%)
+decoy,ext4,unlink,4.772,-0.092,0.873,0.782,-1.93,18.30,,,,,,,,,outside 5% (largest change +18.3%)
+position,grayfs,read,,,,,,,,33.468,0.150,0.45,224.557,112.001,-2.81,-0.00,H1 supported
+position,grayfs,unlink,,,,,,,,9.021,0.150,1.66,187.665,93.856,0.82,-0.01,H1 supported
+position,tmpfs,read,,,,,,,,1.639,0.002,0.10,0.006,-0.030,3.49,3.72,as predicted (|tail - head| < 5% of head: 0.4%)
+position,tmpfs,unlink,,,,,,,,1.766,0.005,0.28,-0.046,-0.011,1.44,3.25,as predicted (|tail - head| < 5% of head: 2.6%)
+position,ext4,read,,,,,,,,1.837,-0.008,-0.45,0.043,-0.023,5.15,4.24,as predicted (|tail - head| < 5% of head: 2.3%)
+position,ext4,unlink,,,,,,,,4.758,0.254,5.34,0.465,0.319,-0.01,0.83,outside 5% (9.3% of head)

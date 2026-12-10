@@ -1,0 +1,845 @@
+--- write-up.md as confirmed by the student (2026-12-09 21:34 EST)
++++ write-up.md now
+@@ -34,6 +34,44 @@
+ 
+ ### Prediction (recorded 2026-12-09 19:26 EST, before the pilot and before any measured trial)
+ 
++> **Correction (added 2026-12-09 21:52 EST and extended at 22:29 and 22:56 EST,
++> after all experiments; the prediction itself is unchanged).** Parts of this section
++> are not accurate.
++>
++> * **"Before any measured trial" and "its numbers were only used to confirm
++>   that the pipeline runs."** Three tests printed latencies before the
++>   prediction was written, and their numbers were seen:
++>   * 19:16 EST: two 10-operation runs of the driver on tmpfs with 20 other
++>     files in the directory (3.4 / 1.1 / 2.7 µs for create / read / unlink,
++>     and a repeat of read and unlink at 1.2 / 2.6 µs);
++>   * 19:19 EST: the request trace described below, which also printed GrayFS
++>     timings for 3 operations at N = 4 with debug output on (42 / 477 /
++>     398 µs, not representative);
++>   * 19:25 EST, about a minute before the prediction: a 12-run smoke test of
++>     the scripts (N = 0 and 50, 20 operations per phase, all three
++>     filesystems), for example GrayFS 20.2 / 14.5 / 8.4 µs and tmpfs
++>     4.2 / 1.8 / 3.4 µs at N = 0. Its output was also summarized in tables
++>     and a chart.
++>
++>   Predictions 1–3 (flat tmpfs and ext4, and the fixed-cost ratio) may have
++>   been influenced by these numbers. Prediction 4 may have been too: the
++>   smoke-test summary included a fit over N = 0 and 50 (GrayFS
++>   15.7 / −11.5 / 10.8 ns per entry for create / read / unlink, shown as
++>   3.1 / −3.9 / 3.6 ns per node visit), although all three 95% intervals
++>   spanned zero. Prediction 5 (a bend near 10,000 entries) could not have
++>   been, because none of these runs went above N = 50. The outputs are in
++>   the session transcript (see
++>   [`benchmark/GENAI_SESSION_SUMMARY.md`](benchmark/GENAI_SESSION_SUMMARY.md)),
++>   not in `data/`.
++> * **The trace file.** The trace used for the prediction was made at 19:19
++>   EST. Its files were overwritten at 19:41 EST, after the pilot, by a re-run
++>   with the same parameters; the file linked below is that re-run. The
++>   driver was changed again afterwards (19:44–19:53 EST: the filesystem-type
++>   check, first-operation latency, and more counters), but none of those
++>   changes sends FUSE requests during a timed phase. The two traces give the
++>   same request counts, except that the re-run also records one FORGET (for a
++>   warm-up file) during the read phase.
++
+ Information available when this was written: the source code; an untimed
+ `grayfs -d` request trace (`data/diagnostics/trace_initial_request_counts.csv`)
+ showing that each timed create sends 4 FUSE requests (LOOKUP, CREATE, WRITE,
+@@ -100,7 +138,7 @@
+ |---|---|
+ | **Varied** | Filesystem: **GrayFS** (FUSE, user space, in memory), **tmpfs** (`/dev/shm`, in kernel, in memory), **ext4** (`/tmp`, in kernel, local disk). **N**, the number of 1 KiB files already in the target directory: 0, 2,000, 4,000, 6,000, 8,000, 12,000, 16,000. |
+ | **Measured** | Elapsed time of K consecutive operations from `clock_gettime(CLOCK_MONOTONIC)`, reported as **mean latency per operation (µs) = elapsed / K**. Per-operation latencies (one timestamp after every operation) give each phase's p50/p90/p99/max, the first operation's latency, and a ten-bin profile. Outside the timed loop, before and after each phase, the driver also reads mechanism and interference counters: the client's and the GrayFS daemon's on-CPU time and run-queue wait (`/proc/PID/task/*/schedstat`, `CLOCK_PROCESS_CPUTIME_ID`), their context switches (`getrusage`, `/proc/PID/status`), the idle-state (C-state) entry counts of the client's and daemon's CPUs and their hyper-thread siblings (`/sys/devices/system/cpu/cpuN/cpuidle`), ext4's disk reads and writes during the phase (`/sys/block/dm-1/stat`), and the daemon's memory and transparent-huge-page use at the start of the phase (`/proc/PID/smaps_rollup`). |
+-| **Held constant** | File size 1,024 bytes (GrayFS's maximum), with unique deterministic content that includes NUL bytes. 7-byte names `f000000`…. K = 4,000 timed operations per phase (chosen by the pilot below). The same driver binary and system calls. The timed directory is always a fresh subdirectory `bench` one level below the filesystem root. One single-threaded client pinned to CPU 3. The same per-trial procedure, warm-up, and pauses for every filesystem. Default mount and cache options. |
++| **Held constant** | File size 1,024 bytes (GrayFS's maximum), with unique deterministic content that includes NUL bytes. 7-byte names `f000000`…. K = 4,000 timed operations per phase (chosen by the pilot below). The same driver binary and system calls. The timed directory is always a fresh, empty subdirectory `bench`: one level below the GrayFS mount point, and two levels below the tmpfs and ext4 roots (inside a fresh `mkdtemp` directory). Every timed operation names a single path component relative to an open descriptor for `bench` (`*at()` calls), so the paths are identical on all three filesystems. One single-threaded client pinned to CPU 3. The same per-trial procedure, warm-up, and pauses for every filesystem. Default mount and cache options. |
+ 
+ ### Workload: three timed phases per trial, in this order
+ 
+@@ -124,10 +162,12 @@
+ shows **create = LOOKUP + CREATE + WRITE + RELEASE**, **read = LOOKUP + OPEN +
+ READ + RELEASE**, and **unlink = LOOKUP + UNLINK + FORGET**
+ ([`data/diagnostics/trace_initial_request_counts.csv`](data/diagnostics/trace_initial_request_counts.csv)).
+-Also included: one `clock_gettime` call (vDSO, about 20 ns) and loop overhead.
+-RELEASE and FORGET are sent asynchronously; the single-threaded daemon
+-processes them between the client's requests, so their cost shows up in the
+-following operation. A few FORGET messages for the untimed warm-up files can
++Also included: one `clock_gettime` call (vDSO, 14.8 ns on the client's CPU:
++[`data/diagnostics/clock_gettime_cost.txt`](data/diagnostics/clock_gettime_cost.txt))
++and loop overhead. RELEASE and FORGET are sent asynchronously, and libfuse
++handles them without calling GrayFS (GrayFS defines no release or forget
++callback). The single-threaded daemon processes them between the client's
++requests, so their cost shows up in the following operation. A few FORGET messages for the untimed warm-up files can
+ also arrive during a timed phase (at most 10 per phase, against 4,000
+ operations). On ext4 the first read of a file after it was written updates
+ its access time (`relatime`), which is a journaled metadata change; tmpfs on
+@@ -141,7 +181,8 @@
+ is no `fsync` inside a phase. ext4's journal commits and write-back of work
+ done *during* a phase happen in the background and can overlap it, which is
+ part of ext4's normal behavior. Work left over from *earlier* steps cannot,
+-because each phase starts after an untimed `syncfs` (below).
++because each phase starts after an untimed `syncfs` (below); only the 10
++untimed mini-warm-up cycles run between that `syncfs` and the timed loop.
+ 
+ ### Per-trial procedure (identical for every filesystem)
+ 
+@@ -156,7 +197,8 @@
+    never silently measure the NFS directory underneath the mount point.
+ 2. **Prefill** N files `f000000` … (untimed), then verify the listing and sizes.
+ 3. **Warm-up** (untimed): 50 cycles of create + read-back + unlink on separate
+-   warm-up names. This exercises every code path and leaves the directory unchanged.
++   warm-up names. This exercises every GrayFS callback the timed phases use
++   (getattr, create, write, open, read, unlink) and leaves the directory unchanged.
+ 4. **Before each timed phase:** `syncfs` on the target filesystem (untimed;
+    it writes ext4's dirty data and journal, so the prefill's or the previous
+    phase's write-back cannot overlap the timed phase, and ext4's files are on
+@@ -169,10 +211,12 @@
+    idle states (C6–C10 exit latencies are 0.2–0.7 ms on this machine).
+ 5. **Timed phase**, then untimed verification (below).
+ 
+-### Correctness checks (all untimed, all recorded in `*_checks.csv`)
++### Correctness checks (untimed and recorded in `*_checks.csv`, except the in-loop return-value checks)
+ 
+ * Inside the timed loop, every system call's return value is checked (a single
+-  branch); any failure aborts the run and marks it `fail`.
++  branch, the only check inside the timing); any failure aborts the run, which
++  is then recorded as `fail`, with the error, in the results CSV's `status` and
++  `error` columns.
+ * Before prefill: the directory is empty. After prefill, warm-up, and every
+   phase, `readdir` must return **exactly** the expected names (no missing,
+   extra, or duplicate entries).
+@@ -188,8 +232,8 @@
+ ### Making the comparison fair
+ 
+ The same binary issues the same system calls, with the same names, sizes,
+-contents, operation counts, directory depth, pauses, and warm-up on all three
+-filesystems. The client is a small C program, not Python, so interpreter
++contents, operation counts, paths relative to `bench`, pauses, and warm-up on
++all three filesystems. The client is a small C program, not Python, so interpreter
+ overhead (a fraction of a microsecond per call) does not inflate tmpfs's 2–6 µs operations.
+ The client always runs on CPU 3 and GrayFS's daemon on CPU 5. Both are P-core
+ hardware threads on separate physical cores, running at a fixed 3.6 GHz
+@@ -202,16 +246,20 @@
+ of the device interrupts, which limits preemption by unrelated processes. Thread
+ counts: one client thread; one GrayFS daemon thread (`-s`), so each request's
+ cost is measured without libfuse's worker hand-offs (the single client issues
+-one request at a time, so extra daemon threads could not run in parallel
+-anyway). tmpfs is the closest Linux analogue to GrayFS (both keep everything in
++one synchronous request at a time, so extra daemon threads could only have
++overlapped the asynchronous RELEASE and FORGET messages with the next
++request). tmpfs is the closest Linux analogue to GrayFS (both keep everything in
+ RAM). ext4 adds a typical journaled, disk-backed Linux filesystem (on an NVMe
+ SSD); with no `fsync` inside a phase, its timed operations are in-memory
+ metadata and page-cache work plus journal bookkeeping.
+ 
+ GrayFS runs exactly as built by the course Makefile (`-g`, no `-O` flag) with
+ its default caching (no `--direct-io`). FUSE debug output (`-d`) is **off** for
+-all timed runs; the orchestrator refuses `-d` except in trace mode. GrayFS has
+-no per-callback logging, and its start-up lines go to a log file.
++all timed runs; the orchestrator refuses `-d` except in trace mode. No GrayFS
++callback prints anything during the timed phases: apart from `grayfs_init`,
++which prints one start-up line when the filesystem is mounted, the only
++callback with a `printf` is `grayfs_link`, which the benchmark never calls.
++GrayFS's start-up lines go to a log file.
+ 
+ ### Pilot and choice of K
+ 
+@@ -221,13 +269,15 @@
+ repeats each, after the prediction above was recorded. With K = 250 or 1,000,
+ several configurations had a run-to-run coefficient of variation of 10–35%,
+ caused by single disturbed runs (for example one GrayFS read phase at 543 µs
+-against 302–317 µs). The pilot ran while AI review agents were reading files
+-and running small analyses on the same machine (see
++against 302–317 µs). The two largest outliers, GrayFS read phases at 468 and
++543 µs (K = 250 and 1,000), were the first run of their pilot sessions (every
++pilot session started with GrayFS at N = 16,000 and had no burn-in run), and
++the pilot used the busier CPUs 2 and 4. AI review agents
++were also reading files and running small analyses on the same machine during
++the pilot (see
+ [`benchmark/GENAI_SESSION_SUMMARY.md`](benchmark/GENAI_SESSION_SUMMARY.md)).
+-That is the most likely source of those disturbances. The initial experiment
+-ran with no other agent or analysis active. During the follow-ups, only small
+-analysis and editing commands ran, almost all pinned to the E-cores
+-(CPUs 16–19), away from the benchmark's CPUs. With **K = 4,000 every configuration's CV was ≤ 2.6%**,
++Any of these could explain the disturbances; I did not test which. With
++**K = 4,000 every configuration's CV was ≤ 2.6%**,
+ and the longest run (GrayFS, N = 16,000) took 18 s. K = 4,000 was chosen. Its
+ cost is that a timed create phase grows the directory by 4,000 entries (from N
+ to N + 4,000), which the analysis accounts for. Two other pilot observations
+@@ -239,21 +289,50 @@
+ 
+ A K larger than the spacing of N means a create or read phase spans
+ overlapping list lengths (N = 0 covers entries 0–3,999, N = 2,000 covers
+-2,000–5,999). That smooths the N curve but hides nothing: the ten-bin profile
+-of each phase resolves list length in steps of 400, and unlink always works at
+-exactly position N.
++2,000–5,999). That smooths the N curve, and it means that create and read
++phase means describe list positions N to N + 3,999 while unlink always works
++at exactly position N (E1 takes this into account). The ten-bin profile of
++each phase resolves list length in steps of 400.
+ 
+ Pilot runs are not used in any result below.
+ 
++**Other activity during the measured sessions.** In the first five minutes of
++the initial experiment (00:55:43–01:00:20 UTC, during rounds 0–2), the AI
++assistant edited the analysis script, the orchestrator's source file, and
++both READMEs; ran two short analysis tests on scratch data (the analysis
++itself pinned to CPUs 12–15, the file copies and output filters around it
++unpinned); and ran 11 other short, unpinned commands (edits, searches, and two
++dry runs of the orchestrator that printed the follow-up plans). The 1-minute
++load average rose to 1.5 during that time (median 0.28 over the session). The
++running orchestrator had already loaded its code, the edits only added
++options for the follow-ups, and the current `run_bench.py` reproduces the
++initial experiment's run order exactly. Leaving out rounds 1 and 2 changes
++the GrayFS median slopes by at most 0.05% and any median latency by at most
++1.2%; the near-zero tmpfs and ext4 slopes change by at most 0.0022 ns per
++entry (tmpfs unlink, −0.0048 to −0.0070)
++([`writeup_tables.md`](benchmark/results/writeup_tables.md)). After 01:00:20
++UTC nothing else of the assistant's ran until the experiment ended. During
++follow-up 1 it ran 39 shell commands. 15 were not pinned away from the
++benchmark's CPUs: 13 short file reads and searches, one edit of this file,
++and one `nice`d check script. The other 24 used `taskset` to keep their main
++work on the E-cores (CPUs 16–19), though many also ran short, unpinned
++commands such as `head`, `grep`, or `sed`. It ran nothing during
++follow-up 2.
++
+ **Changes after the pilot and an AI-assisted design review, before any
+ initial-experiment trial** (none of them changes the prediction): `syncfs`
+ before each phase; the `fstatfs` filesystem guard; recording first-operation
+-latency and the CPU-time, context-switch, C-state, disk, and memory counters;
+-moving the client and daemon from CPUs 2/4 to the quieter CPUs 3/5; one
+-burn-in run per filesystem at the start of each session (recorded as round 0
+-and never summarized), to absorb session-start effects such as cold binaries;
+-adding N = 6,000 to locate any bend in the GrayFS curve; and 10 rounds
+-instead of 7.
++latency and the CPU-time, context-switch, disk, and memory counters;
++extending the C-state counters, which the pilot recorded for CPUs 2 and 4, to
++the hyper-thread siblings; moving the client and daemon from CPUs 2/4 to the
++quieter CPUs 3/5; one burn-in run per filesystem at the start of each session
++(recorded as round 0 and never summarized), to absorb session-start effects
++such as cold binaries; adding N = 6,000 to locate any bend in the GrayFS
++curve; and 10 rounds instead of 7. Both follow-up designs (decoy directory and
++target position) also date from before the initial experiment: the driver
++supported both by 19:19 EST, and the follow-up request trace ran at 19:50
++EST. The initial results supplied only their numerical predictions and
++decision thresholds, recorded at 20:26 EST.
+ 
+ ### Trials, ordering, and summary method
+ 
+@@ -277,8 +356,9 @@
+ computed within each round (same N, same phase) and then summarized by median
+ and min–max. Quartiles use linear interpolation (the "type 7" rule).
+ 
+-**Exclusions:** a run is excluded only if an operation, a correctness check, or
+-the setup (mount, filesystem guard) failed. Such runs stay in the raw CSV and
++**Exclusions:** a run is excluded only if an operation, a correctness check,
++the setup (mount, filesystem guard), or the teardown (unmount, cleanup)
++failed, or if it exceeded the 900 s run timeout. Such runs stay in the raw CSV and
+ are listed in the summary. No run is excluded for being slow or for disagreeing
+ with the prediction. Burn-in runs (round 0) are not exclusions; they are
+ planned warm-up runs and are labeled as such in the data.
+@@ -286,8 +366,9 @@
+ **Interference flag (decided before the initial experiment):** a phase is
+ *flagged* as possibly disturbed if the client was involuntarily preempted
+ (`client_ivcsw` > 0), or if the client's or the daemon's run-queue wait
+-exceeded 1% of the phase's elapsed time (each means another task held the
+-CPU while ours was ready to run). Flagged phases are **not** removed from the
++exceeded 1% of the phase's elapsed time (an involuntary switch means another
++task took the CPU; run-queue wait also includes the ordinary delay between a
++wake-up and running again, see the follow-up results). Flagged phases are **not** removed from the
+ main results; I report how many there were and repeat the slope analysis
+ without them as a sensitivity check.
+ 
+@@ -295,8 +376,8 @@
+ 
+ | Item | Setting |
+ |---|---|
+-| Machine | Lab workstation, Intel Core i7-12700K: CPUs 0–15 = 8 P-cores with HT (sibling pairs 0-1, 2-3, …), fixed at 3.6 GHz when busy (`intel_pstate` active, `min_perf_pct` = `max_perf_pct` = 100, turbo disabled, `performance` governor and energy preference); CPUs 16–19 = E-cores at up to 2.7 GHz. 30 GiB RAM. L2 1.25 MB per P-core, L3 25 MB. One logged-in user, load average ~0.1. |
+-| OS | RHEL 8.10, kernel 4.18.0-553.137.1.el8_10.x86_64 (`CONFIG_HZ=1000`, clocksource `tsc`). SELinux disabled. THP `always` (defrag `madvise`). ASLR on. `intel_idle` with C-states POLL/C1E/C6/C8/C10 enabled (exit latencies 0/2/220/280/680 µs; cannot be limited without root). Spectre-v2 (eIBRS, RSB filling) and register-file-clearing mitigations active. `auditd` running (audit rules are not readable by users, so whether `unlink` is audited is unknown). Endpoint-security agent `wdavdaemon` running. |
++| Machine | Lab workstation, Intel Core i7-12700K: CPUs 0–15 = 8 P-cores with HT (sibling pairs 0-1, 2-3, …), fixed at 3.6 GHz when busy (`intel_pstate` active, `min_perf_pct` = `max_perf_pct` = 100, turbo disabled, `performance` governor and energy preference); CPUs 16–19 = E-cores at up to 2.7 GHz. 30 GiB RAM. L2 1.25 MB per P-core, L3 25 MB. One logged-in user (`who`) in every session; a second user, connected through a VS Code server that `who` does not list, was active during the follow-ups. 1-minute load average before each run: median 0.28 (initial experiment), 0.40 (follow-up 1), 0.50 (follow-up 2). |
++| OS | RHEL 8.10, kernel 4.18.0-553.137.1.el8_10.x86_64 (`CONFIG_HZ=1000`, clocksource `tsc`). SELinux disabled. THP `always` (defrag `madvise`). ASLR on. `intel_idle` with C-states POLL/C1E/C6/C8/C10 enabled (exit latencies 0/2/220/280/680 µs; cannot be limited without root). Spectre-v2 (eIBRS, RSB filling) and register-file-clearing mitigations active. `auditd` running (audit rules are not readable by users, so whether `unlink` is audited is unknown). Endpoint-security agent `wdavdaemon` (Microsoft Defender) running in passive mode, real-time protection off. |
+ | GrayFS | `src/grayfs -s -f <mnt>` (single-threaded daemon), libfuse 3.3.0 (fuse3-3.3.0-19.el8), built with gcc 8.5.0 `-Wall -Werror -g` (no optimization flag). Mount: `fuse.grayfs rw,nosuid,nodev,relatime,user_id=26677,group_id=26677`. FUSE defaults: `entry_timeout=1.0`, `attr_timeout=1.0`, `negative_timeout=0`, kernel_cache on (no `--direct-io`), no writeback cache (INIT flags `0x0040f039`). Daemon pinned to CPU 5 (`taskset`). |
+ | tmpfs | `/dev/shm`, mount options `rw,nosuid,nodev` (no `relatime`, so access times update on every read; shared, 16 GiB, nearly empty). |
+ | ext4 | `/tmp` on an LVM volume on a local NVMe SSD, mount options `rw,relatime` (defaults: `data=ordered`, 5 s journal commit; 14 GiB, 1% used). |
+@@ -334,10 +415,16 @@
+ under 0.1% of a 20–40 ms phase. I could not see which task preempted the
+ client: that needs scheduler tracing, which I cannot run on this shared
+ machine. Recomputing the per-round slopes without flagged phases moves the
+-GrayFS medians by less than 0.1%. For tmpfs/ext4 create and ext4 unlink, so
+-many phases are flagged that few complete rounds remain (one round for ext4
+-unlink), so the sensitivity check is not informative there
+-([sensitivity table](benchmark/results/initial_summary.md)).
++GrayFS median slopes by less than 0.1%. Some rounds then keep only some of
++their N values: four GrayFS unlink rounds lose their N = 0 phase (one also
++loses N = 8,000) and give 18.4 ns per entry, because the unlink curve is
++flatter at small N, and one GrayFS create round loses N = 12,000 and gives
++31.2. The medians hardly move because most rounds stay complete.
++For tmpfs create, ext4 create, and ext4 unlink, no complete round remains
++without flagged phases (the reduced slopes come from 6, 3, and 1 partial
++rounds), so the sensitivity check is not informative there
++([`initial_summary.md`](benchmark/results/initial_summary.md),
++[`writeup_tables.md`](benchmark/results/writeup_tables.md)).
+ 
+ *Table 1. create + write 1 KiB + close: mean latency per operation (µs), median [interquartile range] (min–max) of 10 trials; last column: GrayFS/tmpfs ratio computed within each round, median (min–max).*
+ 
+@@ -381,7 +468,7 @@
+ |---|---|---:|---:|---:|---:|
+ | GrayFS | create | 31.57 (31.45 to 31.64) | 10/10 | 0.002 | ×11.8 |
+ | GrayFS | read | 19.49 (19.34 to 19.62) | 10/10 | 0.002 | ×9.7 |
+-| GrayFS | unlink | 17.00 (16.95 to 17.02) | 10/10 | 0.002 | ×29.6 |
++| GrayFS | unlink | 17.00 (16.94 to 17.02) | 10/10 | 0.002 | ×29.6 |
+ | tmpfs | create | -0.004 (-0.007 to 0.013) | 2/10 | 0.109 | +0.1% |
+ | tmpfs | read | -0.005 (-0.006 to -0.004) | 0/10 | 0.002 | -3.4% |
+ | tmpfs | unlink | -0.005 (-0.023 to 0.013) | 4/10 | 0.754 | -2.5% |
+@@ -405,27 +492,32 @@
+ operations, plotted against the number of entries in the directory when each
+ group ran (create) or the list position of the files it read (read). Points
+ from different N mostly overlap and form one continuous curve (exceptions in
+-observation 4).*
++observation 4). Unlink is not plotted; its tenths are listed in
++[`writeup_tables.md`](benchmark/results/writeup_tables.md).*
+ 
+ ### Observations
+ 
+ 1. **GrayFS is slower than both Linux filesystems at every N.** At N = 0, the
+    full-phase means are 44.3 / 34.1 / 9.1 µs for create / read / unlink,
+    against tmpfs 6.3 / 1.65 / 1.74 µs and ext4 9.7 / 1.85 / 4.8 µs.
+-   GrayFS/tmpfs, paired by round, is 7.0×, 20.7×, and 5.2×. These N = 0 means
+-   still include some list scanning:
++   GrayFS/tmpfs, paired by round, is 7.0×, 20.7×, and 5.2×. These N = 0
++   phases do not run in an empty directory:
+    * the create phase fills the directory from 0 to 4,000 entries;
+    * the read phase reads files at list positions 0–3,999;
+    * each unlink, by contrast, finds its target at the head of the list.
+ 
+    In the first tenth of the N = 0 phases (fewer than 400 entries in the
+    directory for create, list positions 0–399 for read), GrayFS create takes
+-   20.0 µs, 4.8× tmpfs's 4.2 µs, and read takes 17.1 µs, 10.7× tmpfs.
++   19.99 µs and read 17.07 µs: 4.7× and 10.4× tmpfs's first tenths (4.21 and
++   1.64 µs). tmpfs's first-tenth create is the low point of its sawtooth (see
++   the pilot), below its 6.3 µs phase mean; against that mean, GrayFS's
++   first-tenth create is 3.2×
++   ([`writeup_tables.md`](benchmark/results/writeup_tables.md)).
+ 2. **GrayFS latency grows steeply with N; tmpfs and ext4 barely change.** The
+    per-round slopes for GrayFS are **31.6 / 19.5 / 17.0 ns per additional
+    entry** for create / read / unlink. Each is positive in all 10 rounds
+    (sign test p = 0.002), and the ranges across rounds are narrow
+-   (31.45–31.64, 19.34–19.62, 16.95–17.02; Table 4). At N = 16,000, GrayFS
++   (31.45–31.64, 19.34–19.62, 16.94–17.02; Table 4). At N = 16,000, GrayFS
+    takes 524 / 331 / 269 µs per operation, which is 83×, 207×, and 159×
+    tmpfs. tmpfs's median slopes are within ±0.005 ns per entry, and its
+    latencies change by between −3.4% and +0.1% from N = 0 to 16,000. ext4 changes by +3.8% for create, −3.0% for read, and
+@@ -443,23 +535,28 @@
+ 
+    For unlink the change happens between N = 6,000 and 8,000.
+ 4. **Within a phase, GrayFS create and read get slower as the phase proceeds;
+-   unlink does not** (Figure 3).
++   unlink does not** (Figure 3 for create and read).
+    * create: 20.0 → 68.7 µs from the first to the last tenth at N = 0, and
+      471 → 578 µs at N = 16,000;
+    * read: 17.1 → 51.2 µs at N = 0, and 299 → 362 µs at N = 16,000;
+-   * unlink: flat, 270 → 269 µs at N = 16,000.
++   * unlink: flat, 270 → 269 µs at N = 16,000. For N ≥ 2,000 every tenth is
++     within 5% of its phase median; at N = 0 the first tenth is 10.5 µs and
++     the other nine are 8.8–9.0 µs.
+ 
+    Tenths from different N that cover the same directory sizes (create) or
+    the same list positions (read) mostly agree within 4%. For read this holds
+    even though the directory as a whole is 2,000 entries larger in the later
+-   phase. There are two exceptions, both in the first tenth of a phase:
++   phase. There are three exceptions, all in the first tenth of a phase:
+    * the first tenth of the N = 8,000 create phase is 12% slower than the same
+      entries reached mid-phase at N = 6,000;
+    * the first tenth of the N = 4,000 read phase is 24% slower than the same
+-     positions at N = 2,000.
+-
+-   I have no explanation for these two. Each shifts its phase mean by less
+-   than 2%.
++     positions at N = 2,000;
++   * the first tenth of the N = 6,000 read phase is 4.5% slower than the same
++     positions at N = 4,000.
++
++   I have no explanation for these three. Each shifts its phase mean by less
++   than 2% (all comparisons in
++   [`writeup_tables.md`](benchmark/results/writeup_tables.md)).
+ 5. **Almost all of GrayFS's extra time is CPU time in the daemon.** Between
+    N = 0 and 16,000:
+    * the daemon's on-CPU time per create rises from 36.7 to 511 µs (read:
+@@ -467,8 +564,8 @@
+    * the client's own on-CPU time changes little (create 8.0 → 13.5 µs, read
+      6.7 → 7.7, unlink 4.5 → 5.9);
+    * the remainder (latency minus both CPU times) stays between −1.0 and
+-     +0.3 µs at every N. It is slightly negative because the two processes
+-     sometimes run at the same time.
++     +0.3 µs at every N. A negative remainder is possible only if the two
++     processes were sometimes on a CPU at the same time.
+ 
+    For tmpfs and ext4, the client's CPU time equals the latency to within
+    0.13 µs in every trial.
+@@ -499,7 +596,7 @@
+ |---|---|---|
+ | 1. tmpfs flat (slope within ±1 ns/entry) | Slopes within ±0.005 ns/entry; change ≤ 3.4% | Supported |
+ | 2. ext4 roughly flat, slower than tmpfs for create and unlink | Create 9.7 vs. 6.3 µs, unlink 4.8–5.6 vs. 1.7 µs. Slopes 0.02–0.04 ns/entry, but unlink rises 16% | Supported (with a small, unpredicted unlink trend) |
+-| 3. GrayFS 4–10× tmpfs even when empty | N = 0 phases: create 7.0×, read 20.7×, unlink 5.2×. First tenth (nearly empty): create 4.8×, read 10.7× | Partly supported: create and unlink within the range, read above it |
++| 3. GrayFS 4–10× tmpfs even when empty | N = 0 phases: create 7.0×, read 20.7×, unlink 5.2×. First tenth (nearly empty): create 4.7× (3.2× against tmpfs's phase mean, because tmpfs's first tenth is the low point of its sawtooth), read 10.4× | Partly supported: unlink within the range; nearly empty create at or below its lower end; nearly empty read at its upper end, and the whole N = 0 read phase far above it |
+ | 4. GrayFS roughly linear in N; slopes about 5 : 3 : 3; 2–10 ns per node visit; +0.15–0.8 ms per create at 16,000; ratio well above 50× | Slopes 31.6 : 19.5 : 17.0 = 5 : 3.1 : 2.7, which is 6.3 / 6.5 / 5.7 ns per predicted traversal step. +480 µs per create. 83–207× | Supported in size and ratio; "linear" only roughly (see 5) |
+ | 5. Possible upward bend once the scanned lines exceed the 1.25 MB L2, around 10,000 entries | The bend comes earlier (steepest between 6,000 and 8,000 entries) and levels off afterwards instead of continuing to steepen | Partly supported |
+ 
+@@ -507,12 +604,17 @@
+ is far from flat, and its three slopes are close to proportional to the
+ traversal counts.
+ 
++*Note (added 2026-12-09 21:52 EST):* prediction 3 counted 3–4 synchronous round trips per
++operation. The trace and the client's context switches (observation 6) show
++3, 3, and 2, because RELEASE and FORGET are asynchronous.
++
+ ### Explanations
+ 
+-**E1: GrayFS scans the directory's child list on every request.** Each FUSE
+-request makes GrayFS rebuild its path from the root by walking `bench`'s
+-unsorted list with `strcmp` until the name matches (`getFileObject` →
+-`gray_child` → `matchChild`). `gray_insert` also walks to the tail, and
++**E1: GrayFS scans the directory's child list on every request.** Each
++GrayFS callback (getattr, create, open, read, write, unlink) rebuilds its path
++from the root by walking `bench`'s unsorted list with `strcmp` until the name
++matches (`getFileObject` → `gray_child` → `matchChild`); RELEASE and FORGET
++are handled by libfuse without a GrayFS callback. `gray_insert` also walks to the tail, and
+ `gray_remove` walks to the predecessor. So the work per request grows with
+ the target's position in the list. Four pieces of evidence support this:
+ 
+@@ -538,31 +640,48 @@
+     p = 17.00 − 2s = 4.0 ns.
+   - These predict a create slope of 4s + p = 30.0 ns per entry. The measured
+     slope is 31.6, so the model accounts for 95% of it.
++  - The create and read phase means describe list positions N to N + 3,999,
++    but unlink works at exactly N. Using only the first tenth of every phase
++    (positions N to N + 399 for create and read; unlink is at position N in
++    every tenth, and its first-tenth slope is 17.01) gives create and read
++    slopes of 29.72 and 18.36 ns per entry, s = 6.12 ns, p = 4.77 ns, and a
++    predicted create slope of 4s + p = 29.25 ns, 98% of the measured 29.72
++    ([`writeup_tables.md`](benchmark/results/writeup_tables.md)).
++  - s and p are averages over 0–16,000 entries. The cost per node is not
++    constant (observation 3, E3), so they describe the slopes, not the cost
++    of any single node visit.
+ 
+   This decomposition was worked out after seeing the data, so it is an
+   explanation, not a tested prediction.
+ 
+-**E2: The fixed cost comes from FUSE round trips and an unoptimized daemon.**
+-In an empty directory a GrayFS operation still needs 2–3 synchronous round
+-trips (observation 6), and the trace shows which: LOOKUP + CREATE + WRITE,
+-LOOKUP + OPEN + READ, or LOOKUP + UNLINK, with RELEASE/FORGET sent
+-asynchronously. Its cost splits as follows:
+-
+-* The client side of the round trips (queueing the request, sleeping, being
+-  woken on another core) costs 4.5–8 µs of client CPU per operation. That
+-  alone is more than a whole tmpfs read or unlink.
+-* The daemon then spends about 2 µs per request. The clearest case is unlink
+-  at N = 0: every target is at the head of the list, so no scanning is
+-  needed, and the daemon uses 5.5 µs of CPU per unlink across three requests
+-  (LOOKUP, UNLINK, FORGET). For each request it reads from `/dev/fuse`,
+-  libfuse rebuilds the path, and GrayFS takes its global lock and splits the
+-  path with a `malloc` per component (`extractComponents` in
+-  `src/pathnames.c`). GrayFS is compiled without optimization (`-O0`).
++**E2: The fixed cost comes from FUSE round trips and the daemon's work per
++request.** In an empty directory a GrayFS operation still needs 2–3
++synchronous round trips (observation 6), and the trace shows which: LOOKUP +
++CREATE + WRITE, LOOKUP + OPEN + READ, or LOOKUP + UNLINK, with RELEASE/FORGET
++sent asynchronously. Its cost splits as follows:
++
++* **Client side.** At N = 0, GrayFS's client uses 7.98 / 6.68 / 4.51 µs of
++  CPU per create / read / unlink, against 6.29 / 1.65 / 1.73 µs for the whole
++  tmpfs operation ([`initial_cpu_breakdown.csv`](benchmark/results/initial_cpu_breakdown.csv)).
++  Part of that is the ordinary system-call and VFS work that tmpfs also does.
++  The excess, 1.7 / 5.0 / 2.8 µs, estimates the client side of the round
++  trips (queueing each request, sleeping, and being woken on another core).
++  For read and unlink that excess alone is more than a whole tmpfs operation.
++* **Daemon side.** The clearest case is unlink at N = 0: every target is at
++  the head of the list, so no scanning is needed, and the daemon uses 5.5 µs
++  of CPU per unlink. Two of its three requests reach GrayFS (LOOKUP calls
++  getattr, UNLINK calls unlink); libfuse handles the FORGET itself. That is
++  about 2.8 µs per GrayFS callback, including libfuse's share. For each
++  callback, libfuse reads the request from `/dev/fuse` and rebuilds the path,
++  and GrayFS takes its global lock and splits the path with a `malloc` per
++  component (`extractComponents` in `src/pathnames.c`). GrayFS is compiled
++  without optimization (`-O0`); I did not measure how much of this time that
++  accounts for.
+ 
+ tmpfs answers the same system calls from the kernel's dentry cache with no
+-context switch at all. Read has the largest ratio (10.7× when nearly empty)
+-because tmpfs's read is the cheapest operation (1.6 µs), while GrayFS still
+-pays three round trips for it.
++context switch at all. Read has the largest ratio (10.4× in the first tenth
++of the N = 0 phase) because tmpfs's read is the cheapest operation (1.6 µs),
++while GrayFS still pays three round trips for it.
+ 
+ **E3: Per-node cost rises once the list no longer fits in a per-core cache
+ structure.** From unlink, whose target is exactly at position N, the average
+@@ -576,8 +695,9 @@
+ happens when the scanned set outgrows a cache: once it no longer fits, every
+ node of every scan gets more expensive, not only the additional ones. Each
+ name-comparing node visit touches two 64-byte cache lines: `name` at offset 4
+-and `sibling` at offset 1,224 of a 1,232-byte object. Two capacity limits fall
+-in the observed range:
++and `sibling` at offset 1,224 of a 1,232-byte object. Two capacity limits are
++close to the observed range (I worked out both estimates after seeing the data;
++prediction 5 had placed the bend near 10,000 entries):
+ 
+ * the **1.25 MB L2 cache**: at 128 bytes per node it fills at about 10,000
+   nodes, or at about 5,000 if the adjacent-line prefetcher also brings in the
+@@ -587,20 +707,22 @@
+   6,700 nodes. The daemon
+   had no huge pages (observation 7).
+ 
+-These timing data cannot tell the two apart. Hardware performance counters,
++The L2 estimates bracket the transition rather than match it; the TLB
++estimate falls inside it. These timing data cannot tell the two apart. Hardware performance counters,
+ or backing the heap with huge pages, could; I list that as future work.
+ 
+ **Alternatives considered:**
+ 
+ * **Total filesystem size instead of list position (H2).** The heap,
+-  libfuse's node table, and the kernel's inode cache all grow with N. The
+-  initial experiment cannot fully separate this from E1, because N changes
+-  both; observation 4 argues against it only indirectly. This motivates
+-  follow-up 1.
++  libfuse's node table, and the kernel's inode cache all grow with N.
++  Observation 4 rules out total size as the whole explanation (read latency
++  rises during a phase, threefold at N = 0, while the total stays fixed), but
++  not as an additional part of the growth between values of N, because N
++  changes both. Follow-up 1 tests this.
+ * **Whole-list cost (H3).** This would mean the cost depends on the length
+-  of the list, not on where the target is. Observation 4 argues against it
+-  (read latency rises at a fixed list length), but the positions and lengths
+-  are confounded across N. This motivates follow-up 2.
++  of the list, not on where the target is. Observation 4 also rules this out
++  as the whole explanation (read latency rises at a fixed list length), but
++  positions and lengths are confounded across N. Follow-up 2 tests this.
+ * **Power management** (deep C-states whose wake-up latency grows with the
+   time the client waits). Rejected as the cause of the growth: there were no
+   deep idle entries on the client CPU, the remainder in observation 5 stays
+@@ -608,8 +730,10 @@
+   rise a little at large N (+5.5 µs per create at N = 16,000). That may come
+   from colder caches after longer waits, but it is about 1% of the effect.
+ * **Background interference or noise.** Rejected: the trial-to-trial spread
+-  is a few percent, slopes are consistent in every round, and excluding
+-  flagged phases leaves the GrayFS slopes unchanged.
++  is a few percent, slopes are consistent in every round, excluding flagged
++  phases changes the GrayFS median slopes by less than 0.1%, and leaving out
++  the rounds that overlapped the assistant's activity changes them by at most
++  0.05%.
+ * **Measurement artifacts.** Asynchronous RELEASE and FORGET messages are
+   processed between the client's requests, so they shift time between
+   individual operations but not in or out of a phase total (apart from a few
+@@ -622,6 +746,18 @@
+ * **The slow first unlink** (observation 9) is one operation in 4,000, so it
+   does not affect the comparison.
+ 
++**Does the benchmark measure what the question asks?** Mostly, with one
++caveat. The trace shows that each timed operation sends the intended requests
++and nothing else; the added time is GrayFS daemon CPU time (observation 5),
++not waiting or disk I/O (observation 8); the within-phase tenths show that the
++cost follows directory size (create) or list position (read); and follow-up 1
++shows that it follows the timed directory, not the total size of the
++filesystem. The caveat is that N is not constant within a phase: a create
++phase grows the directory from N to N + 4,000 entries and a read phase reads
++positions N to N + 3,999, so the N = 0 values describe directories of 0–4,000
++entries. The first tenths and the unlink results, whose target is always at
++position N, cover that gap.
++
+ ## Follow-up experiment
+ 
+ ### Explanation under test and design (recorded 2026-12-09 20:26 EST, after the initial analysis and before any follow-up run)
+@@ -694,10 +830,36 @@
+   difference.
+ * tmpfs and ext4: |tail − head| below 5% of head.
+ 
++**Notes added after both follow-ups (2026-12-09 21:52 EST; the pre-registered text above is
++unchanged):**
++
++* "Two alternatives fit the initial data equally well" overstates it.
++  Observation 4 had already ruled out H2 and H3 as the whole explanation; what
++  the initial data left open was whether either adds a part of the growth
++  between values of N. The follow-ups test that.
++* Both designs date from before the initial experiment (see "Changes after
++  the pilot"); only the numerical predictions and thresholds above were
++  written after the initial analysis.
++* The pre-registered read difference "297 µs" should have been 296 µs (the
++  initial medians differ by 296.49 µs). The decision rules do not use it.
++* The H3 numbers are wrong. Under H3 the cost depends on the list's length.
++  Follow-up 2's read phase runs in a 16,000-entry list and its unlink phase
++  shrinks the list from 16,000 to 12,000 entries, as in the initial
++  N = 12,000 phases (read 258 µs, unlink 197 µs), not the N = 16,000 phases.
++  So H3 predicts about 258 / 197 µs for head, middle, and tail alike. For the
++  tail that is the same as H1's prediction, so only the head and middle
++  targets separate H1 from H3. The decision rule compares head(16,000) with
++  the control and is not affected.
++
+ ### Follow-up results
+ 
+ Both follow-ups used the initial experiment's procedure, correctness checks,
+-and summary method unchanged.
++and summary method unchanged. Repeating the decision quantities without
++flagged phases leaves every outcome unchanged (for GrayFS unlink only 2–6
++rounds of follow-up 1 and 4 of follow-up 2 remain): the decoy shares stay at
++0.2%, −0.3%, and 0.0%, head(16,000) − control at +0.15 / +0.17 µs, and
++tail − head at 225 / 188 µs
++([`writeup_tables.md`](benchmark/results/writeup_tables.md)).
+ 
+ | | Follow-up 1: decoy directory | Follow-up 2: target position |
+ |---|---|---|
+@@ -720,7 +882,9 @@
+ initial experiment (16,000 files and no files, in the timed directory). Their
+ medians reproduce the initial medians to within 0.6% for GrayFS and 1.3% for
+ tmpfs and ext4. The position control (the head of a 4,000-entry directory)
+-matches the initial N = 0 phases at the same positions to within 2%.
++matches the initial N = 0 phases at the same positions to within 2%. The
++AI assistant's own activity during both follow-ups is described under "Pilot
++and choice of K".
+ 
+ **Interference flags.**
+ 
+@@ -746,16 +910,16 @@
+ | GrayFS | create | 44.3 [44.3–44.4] (44.1–44.7) | 45.3 [45.2–45.4] (45.0–45.7) | 525 [524–526] (523–526) |
+ | GrayFS | read | 34.3 [34.3–34.4] (33.9–34.6) | 33.4 [33.3–33.5] (33.3–33.9) | 331 [330–332] (330–332) |
+ | GrayFS | unlink | 9.12 [9.01–9.20] (8.96–9.23) | 9.02 [9.00–9.04] (8.93–9.18) | 269 [269–269] (269–270) |
+-| tmpfs | create | 6.34 [6.26–6.38] (5.93–6.51) | 6.35 [6.31–6.39] (6.16–6.49) | 6.36 [6.29–6.40] (5.94–6.69) |
++| tmpfs | create | 6.34 [6.26–6.38] (5.94–6.51) | 6.35 [6.31–6.39] (6.16–6.49) | 6.35 [6.29–6.40] (5.94–6.69) |
+ | tmpfs | read | 1.64 [1.63–1.65] (1.62–1.67) | 1.60 [1.59–1.61] (1.57–1.63) | 1.60 [1.59–1.60] (1.58–1.67) |
+ | tmpfs | unlink | 1.75 [1.72–1.78] (1.70–2.05) | 1.70 [1.68–1.74] (1.63–2.01) | 1.72 [1.68–1.76] (1.65–1.98) |
+-| ext4 | create | 9.73 [9.68–9.75] (9.11–10.1) | 9.77 [9.73–9.78] (9.65–9.96) | 10.1 [10.1–10.2] (10.0–10.5) |
++| ext4 | create | 9.73 [9.67–9.75] (9.11–10.1) | 9.77 [9.73–9.78] (9.65–9.97) | 10.1 [10.1–10.2] (10.0–10.5) |
+ | ext4 | read | 1.83 [1.82–1.84] (1.81–1.88) | 1.80 [1.79–1.81] (1.76–1.82) | 1.79 [1.78–1.81] (1.78–1.82) |
+ | ext4 | unlink | 4.77 [4.76–4.79] (4.72–5.00) | 4.69 [4.67–4.71] (4.66–5.07) | 5.63 [5.60–5.76] (5.58–5.94) |
+ 
+-*Table 6. Follow-up 1: differences paired within each round, median (min–max) over 10 rounds, in µs, and the pre-registered decision rule (share = (decoy − empty) / (same directory − empty)).*
++*Table 6. Follow-up 1: differences paired within each round, median (min–max) over 10 rounds, in µs, and the pre-registered decision rule (share = (decoy − empty) / (same directory − empty)). The initial-experiment column is a difference of medians, and the control percentages are the paired medians as a percentage of the empty-directory median. Tables 4–8 are generated by `python3 benchmark/analyze.py writeup` ([`writeup_tables.md`](benchmark/results/writeup_tables.md)).*
+ 
+-| FS | phase | decoy − empty | same directory − empty | initial experiment, N = 16,000 − N = 0 | share | outcome |
++| FS | phase | decoy − empty | same directory − empty | initial experiment, N = 16,000 − N = 0 (difference of medians) | share | outcome |
+ |---|---|---:|---:|---:|---:|---|
+ | GrayFS | create | +1.00 (+0.35 to +1.38) | +480 (+479 to +482) | +480 | 0.2% | H1 supported |
+ | GrayFS | read | -0.90 (-1.18 to -0.44) | +297 (+295 to +298) | +296 | -0.3% | H1 supported |
+@@ -763,8 +927,8 @@
+ | tmpfs | create | +0.06 (-0.17 to +0.35) | +0.04 (-0.39 to +0.41) | +0.01 | – | control: +0.9% / +0.7% of empty |
+ | tmpfs | read | -0.04 (-0.08 to -0.00) | -0.03 (-0.07 to +0.01) | -0.06 | – | control: -2.6% / -1.9% of empty |
+ | tmpfs | unlink | -0.07 (-0.32 to +0.31) | -0.03 (-0.40 to +0.20) | -0.04 | – | control: -4.0% / -1.9% of empty |
+-| ext4 | create | +0.04 (-0.43 to +0.61) | +0.40 (+0.10 to +1.00) | +0.37 | – | control: +0.5% / +4.0% of empty |
+-| ext4 | read | -0.03 (-0.08 to -0.01) | -0.04 (-0.06 to -0.01) | -0.06 | – | control: -1.9% / -2.1% of empty |
++| ext4 | create | +0.04 (-0.43 to +0.61) | +0.39 (+0.10 to +1.00) | +0.37 | – | control: +0.4% / +4.1% of empty |
++| ext4 | read | -0.03 (-0.08 to -0.00) | -0.04 (-0.06 to -0.01) | -0.06 | – | control: -1.8% / -2.1% of empty |
+ | ext4 | unlink | -0.09 (-0.33 to +0.35) | +0.87 (+0.58 to +1.18) | +0.78 | – | control: -1.9% / +18.3% of empty |
+ 
+ ![Latency by where the existing files are kept](benchmark/results/followup_decoy_latency.svg)
+@@ -786,8 +950,11 @@
+ * **Two small residuals remain.** Decoy create is 1.0 µs slower than empty in
+   every round, and decoy read is 0.9 µs faster in every round. Both are under
+   3% of the empty cost and in opposite directions, and I have no explanation
+-  for them. One untested possibility is that the 20 MB of decoy objects
+-  change where new objects land in memory.
++  for them. Two untested possibilities: the 20 MB of decoy objects change
++  where new objects land in memory, or the different file names matter. The
++  decoy condition's timed files are `f016000`–`f019999`, because the prefill
++  used the first 16,000 names, while the empty condition's are
++  `f000000`–`f003999`, so the `strcmp` calls compare different strings.
+ * **The controls behaved as predicted, with one exception.** tmpfs stays
+   within 4% everywhere, and ext4 within 5% except unlink with the files in
+   the timed directory (+18%). That ext4 rise disappears when the files are in
+@@ -803,10 +970,10 @@
+ |---|---|---:|---:|---:|---:|
+ | GrayFS | read | 33.5 [33.4–33.5] (33.3–33.7) | 33.6 [33.5–33.7] (33.4–33.9) | 128 [127–128] (126–128) | 258 [258–258] (257–259) |
+ | GrayFS | unlink | 9.02 [8.95–9.09] (8.92–9.10) | 9.19 [9.10–9.30] (8.98–9.77) | 60.1 [59.4–60.3] (58.3–60.7) | 197 [197–197] (196–198) |
+-| tmpfs | read | 1.64 [1.64–1.66] (1.62–2.14) | 1.64 [1.64–1.66] (1.64–1.69) | 1.68 [1.67–1.69] (1.64–1.73) | 1.65 [1.64–1.69] (1.63–1.75) |
+-| tmpfs | unlink | 1.77 [1.75–1.79] (1.71–2.07) | 1.77 [1.74–1.81] (1.72–2.07) | 1.73 [1.70–1.75] (1.69–2.10) | 1.77 [1.70–1.94] (1.68–2.02) |
+-| ext4 | read | 1.84 [1.83–1.85] (1.83–1.86) | 1.83 [1.83–1.85] (1.82–1.86) | 1.92 [1.90–1.94] (1.88–1.95) | 1.88 [1.88–1.89] (1.86–1.89) |
+-| ext4 | unlink | 4.76 [4.75–4.98] (4.72–5.17) | 5.01 [5.00–5.03] (4.98–5.36) | 5.17 [5.16–5.22] (5.12–5.40) | 5.49 [5.46–5.70] (5.44–5.81) |
++| tmpfs | read | 1.64 [1.64–1.66] (1.62–2.14) | 1.64 [1.64–1.66] (1.63–1.69) | 1.68 [1.67–1.69] (1.64–1.73) | 1.65 [1.64–1.69] (1.63–1.75) |
++| tmpfs | unlink | 1.77 [1.75–1.80] (1.71–2.07) | 1.77 [1.74–1.81] (1.72–2.07) | 1.73 [1.70–1.76] (1.69–2.10) | 1.77 [1.70–1.94] (1.68–2.02) |
++| ext4 | read | 1.84 [1.83–1.85] (1.83–1.86) | 1.83 [1.83–1.85] (1.82–1.86) | 1.92 [1.90–1.94] (1.88–1.95) | 1.88 [1.87–1.89] (1.86–1.89) |
++| ext4 | unlink | 4.76 [4.75–4.98] (4.72–5.17) | 5.01 [5.00–5.03] (4.98–5.36) | 5.17 [5.16–5.22] (5.12–5.40) | 5.48 [5.46–5.70] (5.44–5.81) |
+ 
+ *Table 8. Follow-up 2: differences paired within each round, median (min–max) over 10 rounds, in µs, and the pre-registered decision rule. The threshold is half of the initial experiment's N = 12,000 − N = 0 difference.*
+ 
+@@ -815,7 +982,7 @@
+ | GrayFS | read | +0.15 (-0.13 to +0.50) | +225 (+224 to +225) | 112 | -2.8%, 0.0% | H1 supported |
+ | GrayFS | unlink | +0.15 (+0.02 to +0.86) | +188 (+187 to +188) | 94 | +0.8%, 0.0% | H1 supported |
+ | tmpfs | read | +0.00 (-0.50 to +0.03) | +0.01 (-0.04 to +0.11) | – | – | control: tail − head = +0.4% of head |
+-| tmpfs | unlink | +0.01 (-0.13 to +0.20) | -0.05 (-0.15 to +0.27) | – | – | control: tail − head = −2.6% of head |
++| tmpfs | unlink | +0.01 (-0.13 to +0.20) | -0.05 (-0.15 to +0.27) | – | – | control: tail − head = -2.6% of head |
+ | ext4 | read | -0.01 (-0.03 to +0.02) | +0.04 (+0.01 to +0.07) | – | – | control: tail − head = +2.3% of head |
+ | ext4 | unlink | +0.25 (-0.11 to +0.29) | +0.47 (+0.13 to +0.80) | – | – | control: tail − head = +9.3% of head |
+ 
+@@ -826,10 +993,14 @@
+ read or unlinked, all in the same 16,000-entry directory. tmpfs and ext4 lie
+ along the bottom.*
+ 
+-* **Entries behind the target cost nothing.** Reading or unlinking the first
+-  4,000 files of a 16,000-entry directory costs the same as in a 4,000-entry
+-  directory: +0.15 µs, which is +0.4% for read and +1.7% for unlink. The
+-  12,000 entries behind the targets are never visited.
++* **Entries behind the target add almost nothing.** Reading or unlinking the
++  first 4,000 files of a 16,000-entry directory costs 0.15 µs more than in a
++  4,000-entry directory: +0.4% for read (positive in 8 of 10 rounds) and
++  +1.7% for unlink (positive in all 10 rounds, sign test p = 0.002). That is
++  under 0.1% of the head-to-tail difference. The unlink difference is small
++  but consistent, and I have no explanation for it. In the code the scans
++  stop at the target, so the 12,000 entries behind it should never be visited
++  (an inference from the code, not a measurement).
+ * **Cost tracks list position.** Tail targets cost 225 µs more than head
+   targets for read and 188 µs more for unlink, in every round, which equals
+   the initial experiment's N = 12,000 − N = 0 differences (224 and 188 µs).
+@@ -840,11 +1011,11 @@
+ * **The rules give H1, not H3.** Both pre-registered rules return H1 for read
+   and unlink, and the H3 condition (head far above the control) is clearly
+   not met.
+-* **The per-position cost rises again between 6,000 and 12,000.** The step
++* **The per-position cost is higher between 6,000 and 12,000.** The step
+   from head to middle costs 15.7 ns per position for read and 8.5 for unlink.
+-  From middle to tail it costs 21.8 and 22.8. This is the same rise between
+-  roughly 6,000 and 12,000 list positions that the initial experiment showed
+-  (E3).
++  From middle to tail it costs 21.8 and 22.8. This is consistent with the rise
++  that the initial experiment located between 6,000 and 8,000 entries (E3);
++  follow-up 2's targets are too far apart to locate it more precisely.
+ * **Controls:** tmpfs shows no position effect, and ext4 read changes by 2.3%
+   from head to tail. ext4 unlink is the one control outside the predicted 5%
+   band: tail files take 0.47 µs (9.3%) longer to unlink than head files, and
+@@ -854,26 +1025,29 @@
+ 
+ ### How the follow-ups changed my interpretation
+ 
+-The follow-ups **strengthen E1** and rule out both alternatives that the
+-initial data could not exclude.
+-
+-* **Before them**, GrayFS's growth with N could have come from the
+-  target's position in the list (E1), from the total amount of data in the
+-  filesystem (H2), or from the length of the list as a whole (H3).
++The follow-ups **strengthen E1**. The within-phase data had already ruled
++out H2 and H3 as the whole explanation; the follow-ups show that neither adds
++a measurable part.
++
++* **Before them**, part of GrayFS's growth between values of N could still
++  have come from the total amount of data in the filesystem (H2) or from the
++  length of the list as a whole (H3), on top of the target's position (E1).
+ * **Follow-up 1** held the total fixed and moved the files out of the
+-  directory: the cost disappeared, which rules out H2.
++  directory: the cost disappeared (|share| ≤ 0.3%), which rules out H2.
+ * **Follow-up 2** held the list length fixed and moved the targets: the cost
+-  followed position and ignored the entries behind the targets, which rules
+-  out H3.
+-* **E1's quantitative predictions held** to within 3%: same-directory
+-  differences equal to the initial ones, and middle and tail costs equal to
+-  the initial phases at the same positions.
++  followed position, and the entries behind the targets added only about
++  0.15 µs (median of the paired differences), which rules out H3.
++* **E1's discriminating predictions held:** decoy within 2.6% of empty, head
++  within 1.7% of the control, and middle within 3% of the initial phases at
++  the same positions. The same-directory and tail results also matched the
++  initial experiment, but every hypothesis predicted those, so they show only
++  that the measurements reproduce.
+ 
+ What remains unresolved:
+ 
+ * **E3**, the rise in per-node cost between about 6,000 and 8,000 entries,
+-  appears again in follow-up 2 but was not tested. The L2 cache and the
+-  second-level TLB remain equally plausible causes.
++  is consistent with follow-up 2 but was not tested. The L2 cache and the
++  second-level TLB remain plausible causes.
+ * **E2**, the split of the fixed per-operation cost among round trips,
+   libfuse, and GrayFS's own code, rests on counts and CPU-time measurements
+   from the initial experiment, not on a follow-up.
+@@ -881,39 +1055,50 @@
+ ## Conclusions and limitations
+ 
+ **Answer to the question.** As a directory grows from empty to 16,000
+-entries, GrayFS's cost per operation grows roughly linearly:
+-
+-* create + write + close rises from 44 to 524 µs;
+-* open + read + close rises from 34 to 331 µs;
+-* unlink rises from 9 to 269 µs.
+-
+-That is about 32, 19, and 17 ns per additional entry. Over the same range,
+-tmpfs (1.6–6.4 µs per operation) and ext4 (1.8–10 µs) change by at most a few
+-percent. The one exception is ext4 unlink, at +16%. GrayFS is 5–21× slower
+-than tmpfs in a nearly empty directory and 83–207× slower at 16,000 entries.
++entries, GrayFS's cost per operation grows steadily. Phase means at N = 0 and
++N = 16,000 (create and read phases add or read 4,000 more entries, so they
++average over N to N + 3,999):
++
++* create + write + close: 44 → 524 µs;
++* open + read + close: 34 → 331 µs;
++* unlink (always at list position N): 9 → 269 µs.
++
++Averaged over the range, that is about 32, 19, and 17 ns per additional
++entry, but the growth is not a straight line: each added entry costs
++8–14 ns between N = 0 and 2,000, 25–42 ns between 6,000 and 8,000, and
++18–31 ns between 12,000 and 16,000 (observation 3). Over the same range, tmpfs (1.6–6.4 µs per operation) and ext4
++(1.8–10 µs) change by at most a few percent. The one exception is ext4
++unlink, at +16%. In a nearly empty directory (the first tenth of the N = 0
++phases) GrayFS is about 3–10× slower than tmpfs (5–21× averaged over the
++N = 0 phases), and 83–207× slower at N = 16,000.
+ 
+ **Connection to the implementation.** The growth comes from how GrayFS finds
+ a file:
+ 
+-* Every FUSE request makes GrayFS resolve the full path again
++* Every GrayFS callback resolves the full path again
+   (`getFileObject` → `gray_child`). Resolving it means scanning the
+   directory's unsorted, singly linked child list from the head with `strcmp`
+   (`matchChild`).
+ * `gray_insert` and `gray_remove` add a walk to the tail or to the
+   predecessor.
+-* Each operation's FUSE requests lead to a fixed number of traversals (from
+-  the request traces):
+-  * a create's four requests resolve the target's path four times, plus one
+-    walk to the tail;
+-  * a read's four requests resolve it three times;
+-  * an unlink's three requests resolve it twice, plus one walk to the
++* Each operation leads to a fixed number of traversals (from the request
++  traces and the code):
++  * a create resolves the target's path four times (once for LOOKUP, twice
++    for CREATE, once for WRITE), plus one walk to the tail;
++  * a read resolves it three times (LOOKUP, OPEN, READ);
++  * an unlink resolves it twice (LOOKUP, UNLINK), plus one walk to the
+     predecessor.
+ 
+ Each operation therefore costs a few list traversals to the target's
+-position, at about 3–6.5 ns per node visited. Fitting the read and unlink
+-slopes with these counts predicts the create slope to within 5%. Both follow-ups confirm that the cost follows the target's
+-position in its own directory's list. It does not follow the total size of
+-the filesystem or the length of the list beyond the target. tmpfs and ext4
++position. Averaged over 0–16,000 entries, the slopes correspond to about
++6.5 ns per node of a name-comparing scan and 4 ns per node of a pointer-only
++walk; the cost per node is lower in small directories and higher in large
++ones (E3). Fitting the read and unlink slopes with these counts predicts the
++create slope to within 5% (within 2% when create and read are compared at the
++same list positions as unlink). Both follow-ups confirm that the cost follows
++the target's position in its own directory's list. It does not follow the
++total size of the filesystem, and the part of the list beyond the target adds
++only about 0.15 µs per operation. tmpfs and ext4
+ look names up in the kernel's hashed dentry cache, and ext4 also keeps a
+ hashed (htree) directory index. So their lookups barely depend on directory
+ size in this range; the only exception is a small rise in ext4 unlink. A
+@@ -933,9 +1118,9 @@
+     and 2,048 second-level TLB entries for 4 KiB pages (from `cpuid`).
+   * Both would differ on other hardware or with other pinning.
+ * **An unoptimized, single-threaded GrayFS.** GrayFS was built without
+-  optimization (`-O0`) and run with `-s`. An optimized build would lower both
+-  the fixed cost and the per-node cost, but it would not change the linear
+-  dependence on position.
++  optimization (`-O0`) and run with `-s`. I did not measure an optimized
++  build. I expect it would lower both the fixed cost and the per-node cost,
++  but not remove the dependence on position.
+ * **A fresh heap in every run.** Every run mounted a new GrayFS, so the list
+   nodes were allocated one after another. A long-lived GrayFS whose files are
+   created and deleted over time would scatter the nodes in memory, which
+@@ -952,6 +1137,11 @@
+     in passive mode) ran throughout. They may add cost to each system call,
+     and GrayFS makes more system calls per operation than tmpfs or ext4.
+   * Another user was active during the follow-ups.
++  * The AI assistant edited files and ran short commands on the machine
++    during the first five minutes of the initial experiment and during
++    follow-up 1 (see "Pilot and choice of K"). Leaving out the affected rounds
++    of the initial experiment changes the GrayFS slopes by at most 0.05% and
++    any median latency by at most 1.2%.
+   * The interference counters see direct competition for the benchmark's
+     CPUs, but not contention for the shared L3 cache, memory, or the sibling
+     hardware threads. Re-measured conditions agreed within 1.3% across

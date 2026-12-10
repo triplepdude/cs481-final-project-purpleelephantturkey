@@ -1,0 +1,10 @@
+experiment,fs,phase,decoy,decoy_minus_empty_median_us,decoy_minus_empty_min_us,decoy_minus_empty_max_us,same_minus_empty_median_us,same_minus_empty_min_us,same_minus_empty_max_us,same_minus_decoy_median_us,same_minus_decoy_min_us,same_minus_decoy_max_us,rounds
+followup_decoy,grayfs,create,decoy-N16000,1.001,0.346,1.375,480.314,478.894,481.873,479.325,477.892,480.970,10
+followup_decoy,grayfs,read,decoy-N16000,-0.898,-1.178,-0.440,296.967,295.373,298.468,297.860,296.239,299.089,10
+followup_decoy,grayfs,unlink,decoy-N16000,-0.087,-0.226,0.112,260.209,259.662,261.299,260.278,259.799,261.187,10
+followup_decoy,tmpfs,create,decoy-N16000,0.058,-0.174,0.346,0.042,-0.386,0.409,0.044,-0.466,0.335,10
+followup_decoy,tmpfs,read,decoy-N16000,-0.043,-0.083,-0.001,-0.031,-0.073,0.012,-0.005,-0.031,0.082,10
+followup_decoy,tmpfs,unlink,decoy-N16000,-0.070,-0.317,0.314,-0.034,-0.400,0.201,0.006,-0.295,0.140,10
+followup_decoy,ext4,create,decoy-N16000,0.043,-0.431,0.611,0.395,0.105,1.000,0.347,0.226,0.836,10
+followup_decoy,ext4,read,decoy-N16000,-0.034,-0.081,-0.005,-0.038,-0.062,-0.013,-0.004,-0.021,0.029,10
+followup_decoy,ext4,unlink,decoy-N16000,-0.092,-0.326,0.347,0.873,0.581,1.183,0.964,0.542,1.276,10

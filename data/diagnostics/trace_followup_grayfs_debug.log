@@ -1,0 +1,547 @@
+
+### 2026-12-10T00:50:57Z taskset -c 4 /home/cadets/leonardo.sabetta/cs481-final-project-purpleelephantturkey/src/grayfs -s -d -f /data/CS481/cadets/leonardo.sabetta/gfs
+FUSE library version: 3.3.0
+nullpath_ok: 0
+unique: 2, opcode: INIT (26), nodeid: 0, insize: 104, pid: 0
+INIT: 7.34
+flags=0x73fffffb
+max_readahead=0x00020000
+   INIT: 7.26
+   flags=0x0040f039
+   max_readahead=0x00020000
+   max_write=0x00100000
+   max_background=0
+   congestion_threshold=0
+   time_gran=1
+   unique: 2, success, outsize: 80
+unique: 4, opcode: GETATTR (3), nodeid: 1, insize: 56, pid: 52184
+getattr[NULL] /
+   unique: 4, success, outsize: 120
+unique: 6, opcode: LOOKUP (1), nodeid: 1, insize: 46, pid: 52184
+LOOKUP /bench
+getattr[NULL] /bench
+   unique: 6, error: -2 (No such file or directory), outsize: 16
+unique: 8, opcode: MKDIR (9), nodeid: 1, insize: 54, pid: 52184
+mkdir /bench 0700 umask=0077
+getattr[NULL] /bench
+   NODEID: 2
+   unique: 8, success, outsize: 144
+unique: 10, opcode: OPENDIR (27), nodeid: 2, insize: 48, pid: 52191
+   unique: 10, success, outsize: 32
+unique: 12, opcode: STATFS (17), nodeid: 2, insize: 40, pid: 52191
+   unique: 12, success, outsize: 96
+unique: 14, opcode: OPENDIR (27), nodeid: 2, insize: 48, pid: 52191
+   unique: 14, success, outsize: 32
+unique: 16, opcode: READDIRPLUS (44), nodeid: 2, insize: 80, pid: 52191
+readdirplus[0] from 0
+   unique: 16, success, outsize: 336
+unique: 18, opcode: READDIR (28), nodeid: 2, insize: 80, pid: 52191
+   unique: 18, success, outsize: 16
+unique: 20, opcode: RELEASEDIR (29), nodeid: 2, insize: 64, pid: 0
+   unique: 20, success, outsize: 16
+unique: 22, opcode: LOOKUP (1), nodeid: 2, insize: 48, pid: 52191
+LOOKUP /bench/f000000
+getattr[NULL] /bench/f000000
+   unique: 22, error: -2 (No such file or directory), outsize: 16
+unique: 24, opcode: CREATE (35), nodeid: 2, insize: 64, pid: 52191
+create flags: 0x80c1 /bench/f000000 0100600 umask=0077
+   create[0] flags: 0x80c1 /bench/f000000
+getattr[0] /bench/f000000
+   NODEID: 3
+   unique: 24, success, outsize: 160
+unique: 26, opcode: GETXATTR (22), nodeid: 3, insize: 68, pid: 52191
+   unique: 26, error: -38 (Function not implemented), outsize: 16
+unique: 28, opcode: WRITE (16), nodeid: 3, insize: 1104, pid: 52191
+write[0] 1024 bytes to 0 flags: 0x8001
+   write[0] 1024 bytes to 0
+   unique: 28, success, outsize: 24
+unique: 30, opcode: FLUSH (25), nodeid: 3, insize: 64, pid: 52191
+   unique: 30, error: -38 (Function not implemented), outsize: 16
+unique: 32, opcode: RELEASE (18), nodeid: 3, insize: 64, pid: 0
+   unique: 32, success, outsize: 16
+unique: 34, opcode: LOOKUP (1), nodeid: 2, insize: 48, pid: 52191
+LOOKUP /bench/f000001
+getattr[NULL] /bench/f000001
+   unique: 34, error: -2 (No such file or directory), outsize: 16
+unique: 36, opcode: CREATE (35), nodeid: 2, insize: 64, pid: 52191
+create flags: 0x80c1 /bench/f000001 0100600 umask=0077
+   create[0] flags: 0x80c1 /bench/f000001
+getattr[0] /bench/f000001
+   NODEID: 4
+   unique: 36, success, outsize: 160
+unique: 38, opcode: WRITE (16), nodeid: 4, insize: 1104, pid: 52191
+write[0] 1024 bytes to 0 flags: 0x8001
+   write[0] 1024 bytes to 0
+   unique: 38, success, outsize: 24
+unique: 40, opcode: RELEASE (18), nodeid: 4, insize: 64, pid: 0
+   unique: 40, success, outsize: 16
+unique: 42, opcode: LOOKUP (1), nodeid: 2, insize: 48, pid: 52191
+LOOKUP /bench/f000002
+getattr[NULL] /bench/f000002
+   unique: 42, error: -2 (No such file or directory), outsize: 16
+unique: 44, opcode: CREATE (35), nodeid: 2, insize: 64, pid: 52191
+create flags: 0x80c1 /bench/f000002 0100600 umask=0077
+   create[0] flags: 0x80c1 /bench/f000002
+getattr[0] /bench/f000002
+   NODEID: 5
+   unique: 44, success, outsize: 160
+unique: 46, opcode: WRITE (16), nodeid: 5, insize: 1104, pid: 52191
+write[0] 1024 bytes to 0 flags: 0x8001
+   write[0] 1024 bytes to 0
+   unique: 46, success, outsize: 24
+unique: 48, opcode: RELEASE (18), nodeid: 5, insize: 64, pid: 0
+   unique: 48, success, outsize: 16
+unique: 50, opcode: LOOKUP (1), nodeid: 2, insize: 48, pid: 52191
+LOOKUP /bench/f000003
+getattr[NULL] /bench/f000003
+   unique: 50, error: -2 (No such file or directory), outsize: 16
+unique: 52, opcode: CREATE (35), nodeid: 2, insize: 64, pid: 52191
+create flags: 0x80c1 /bench/f000003 0100600 umask=0077
+   create[0] flags: 0x80c1 /bench/f000003
+getattr[0] /bench/f000003
+   NODEID: 6
+   unique: 52, success, outsize: 160
+unique: 54, opcode: WRITE (16), nodeid: 6, insize: 1104, pid: 52191
+write[0] 1024 bytes to 0 flags: 0x8001
+   write[0] 1024 bytes to 0
+   unique: 54, success, outsize: 24
+unique: 56, opcode: RELEASE (18), nodeid: 6, insize: 64, pid: 0
+   unique: 56, success, outsize: 16
+unique: 58, opcode: LOOKUP (1), nodeid: 2, insize: 48, pid: 52191
+LOOKUP /bench/f000004
+getattr[NULL] /bench/f000004
+   unique: 58, error: -2 (No such file or directory), outsize: 16
+unique: 60, opcode: CREATE (35), nodeid: 2, insize: 64, pid: 52191
+create flags: 0x80c1 /bench/f000004 0100600 umask=0077
+   create[0] flags: 0x80c1 /bench/f000004
+getattr[0] /bench/f000004
+   NODEID: 7
+   unique: 60, success, outsize: 160
+unique: 62, opcode: WRITE (16), nodeid: 7, insize: 1104, pid: 52191
+write[0] 1024 bytes to 0 flags: 0x8001
+   write[0] 1024 bytes to 0
+   unique: 62, success, outsize: 24
+unique: 64, opcode: RELEASE (18), nodeid: 7, insize: 64, pid: 0
+   unique: 64, success, outsize: 16
+unique: 66, opcode: LOOKUP (1), nodeid: 2, insize: 48, pid: 52191
+LOOKUP /bench/f000005
+getattr[NULL] /bench/f000005
+   unique: 66, error: -2 (No such file or directory), outsize: 16
+unique: 68, opcode: CREATE (35), nodeid: 2, insize: 64, pid: 52191
+create flags: 0x80c1 /bench/f000005 0100600 umask=0077
+   create[0] flags: 0x80c1 /bench/f000005
+getattr[0] /bench/f000005
+   NODEID: 8
+   unique: 68, success, outsize: 160
+unique: 70, opcode: WRITE (16), nodeid: 8, insize: 1104, pid: 52191
+write[0] 1024 bytes to 0 flags: 0x8001
+   write[0] 1024 bytes to 0
+   unique: 70, success, outsize: 24
+unique: 72, opcode: RELEASE (18), nodeid: 8, insize: 64, pid: 0
+   unique: 72, success, outsize: 16
+unique: 74, opcode: LOOKUP (1), nodeid: 2, insize: 48, pid: 52191
+LOOKUP /bench/f000006
+getattr[NULL] /bench/f000006
+   unique: 74, error: -2 (No such file or directory), outsize: 16
+unique: 76, opcode: CREATE (35), nodeid: 2, insize: 64, pid: 52191
+create flags: 0x80c1 /bench/f000006 0100600 umask=0077
+   create[0] flags: 0x80c1 /bench/f000006
+getattr[0] /bench/f000006
+   NODEID: 9
+   unique: 76, success, outsize: 160
+unique: 78, opcode: WRITE (16), nodeid: 9, insize: 1104, pid: 52191
+write[0] 1024 bytes to 0 flags: 0x8001
+   write[0] 1024 bytes to 0
+   unique: 78, success, outsize: 24
+unique: 80, opcode: RELEASE (18), nodeid: 9, insize: 64, pid: 0
+   unique: 80, success, outsize: 16
+unique: 82, opcode: LOOKUP (1), nodeid: 2, insize: 48, pid: 52191
+LOOKUP /bench/f000007
+getattr[NULL] /bench/f000007
+   unique: 82, error: -2 (No such file or directory), outsize: 16
+unique: 84, opcode: CREATE (35), nodeid: 2, insize: 64, pid: 52191
+create flags: 0x80c1 /bench/f000007 0100600 umask=0077
+   create[0] flags: 0x80c1 /bench/f000007
+getattr[0] /bench/f000007
+   NODEID: 10
+   unique: 84, success, outsize: 160
+unique: 86, opcode: WRITE (16), nodeid: 10, insize: 1104, pid: 52191
+write[0] 1024 bytes to 0 flags: 0x8001
+   write[0] 1024 bytes to 0
+   unique: 86, success, outsize: 24
+unique: 88, opcode: RELEASE (18), nodeid: 10, insize: 64, pid: 0
+   unique: 88, success, outsize: 16
+unique: 90, opcode: LOOKUP (1), nodeid: 2, insize: 48, pid: 52191
+LOOKUP /bench/f000008
+getattr[NULL] /bench/f000008
+   unique: 90, error: -2 (No such file or directory), outsize: 16
+unique: 92, opcode: CREATE (35), nodeid: 2, insize: 64, pid: 52191
+create flags: 0x80c1 /bench/f000008 0100600 umask=0077
+   create[0] flags: 0x80c1 /bench/f000008
+getattr[0] /bench/f000008
+   NODEID: 11
+   unique: 92, success, outsize: 160
+unique: 94, opcode: WRITE (16), nodeid: 11, insize: 1104, pid: 52191
+write[0] 1024 bytes to 0 flags: 0x8001
+   write[0] 1024 bytes to 0
+   unique: 94, success, outsize: 24
+unique: 96, opcode: RELEASE (18), nodeid: 11, insize: 64, pid: 0
+   unique: 96, success, outsize: 16
+unique: 98, opcode: OPENDIR (27), nodeid: 2, insize: 48, pid: 52191
+   unique: 98, success, outsize: 32
+unique: 100, opcode: GETATTR (3), nodeid: 2, insize: 56, pid: 52191
+getattr[NULL] /bench
+   unique: 100, success, outsize: 120
+unique: 102, opcode: READDIRPLUS (44), nodeid: 2, insize: 80, pid: 52191
+readdirplus[0] from 0
+   unique: 102, success, outsize: 1776
+unique: 104, opcode: READDIR (28), nodeid: 2, insize: 80, pid: 52191
+   unique: 104, success, outsize: 16
+unique: 106, opcode: RELEASEDIR (29), nodeid: 2, insize: 64, pid: 0
+   unique: 106, success, outsize: 16
+unique: 108, opcode: GETATTR (3), nodeid: 3, insize: 56, pid: 52191
+getattr[NULL] /bench/f000000
+   unique: 108, success, outsize: 120
+unique: 110, opcode: GETATTR (3), nodeid: 4, insize: 56, pid: 52191
+getattr[NULL] /bench/f000001
+   unique: 110, success, outsize: 120
+unique: 112, opcode: GETATTR (3), nodeid: 5, insize: 56, pid: 52191
+getattr[NULL] /bench/f000002
+   unique: 112, success, outsize: 120
+unique: 114, opcode: GETATTR (3), nodeid: 6, insize: 56, pid: 52191
+getattr[NULL] /bench/f000003
+   unique: 114, success, outsize: 120
+unique: 116, opcode: GETATTR (3), nodeid: 7, insize: 56, pid: 52191
+getattr[NULL] /bench/f000004
+   unique: 116, success, outsize: 120
+unique: 118, opcode: GETATTR (3), nodeid: 8, insize: 56, pid: 52191
+getattr[NULL] /bench/f000005
+   unique: 118, success, outsize: 120
+unique: 120, opcode: GETATTR (3), nodeid: 9, insize: 56, pid: 52191
+getattr[NULL] /bench/f000006
+   unique: 120, success, outsize: 120
+unique: 122, opcode: GETATTR (3), nodeid: 10, insize: 56, pid: 52191
+getattr[NULL] /bench/f000007
+   unique: 122, success, outsize: 120
+unique: 124, opcode: GETATTR (3), nodeid: 11, insize: 56, pid: 52191
+getattr[NULL] /bench/f000008
+   unique: 124, success, outsize: 120
+unique: 126, opcode: OPENDIR (27), nodeid: 2, insize: 48, pid: 52191
+   unique: 126, success, outsize: 32
+unique: 128, opcode: GETATTR (3), nodeid: 2, insize: 56, pid: 52191
+getattr[NULL] /bench
+   unique: 128, success, outsize: 120
+unique: 130, opcode: READDIRPLUS (44), nodeid: 2, insize: 80, pid: 52191
+readdirplus[0] from 0
+   unique: 130, success, outsize: 1776
+unique: 132, opcode: READDIR (28), nodeid: 2, insize: 80, pid: 52191
+   unique: 132, success, outsize: 16
+unique: 134, opcode: RELEASEDIR (29), nodeid: 2, insize: 64, pid: 0
+   unique: 134, success, outsize: 16
+unique: 136, opcode: LOOKUP (1), nodeid: 2, insize: 48, pid: 52191
+LOOKUP /bench/w000000
+getattr[NULL] /bench/w000000
+   unique: 136, error: -2 (No such file or directory), outsize: 16
+unique: 138, opcode: CREATE (35), nodeid: 2, insize: 64, pid: 52191
+create flags: 0x80c1 /bench/w000000 0100600 umask=0077
+   create[0] flags: 0x80c1 /bench/w000000
+getattr[0] /bench/w000000
+   NODEID: 12
+   unique: 138, success, outsize: 160
+unique: 140, opcode: WRITE (16), nodeid: 12, insize: 1104, pid: 52191
+write[0] 1024 bytes to 0 flags: 0x8001
+   write[0] 1024 bytes to 0
+   unique: 140, success, outsize: 24
+unique: 142, opcode: RELEASE (18), nodeid: 12, insize: 64, pid: 0
+   unique: 142, success, outsize: 16
+unique: 144, opcode: OPEN (14), nodeid: 12, insize: 48, pid: 52191
+open flags: 0x8000 /bench/w000000
+   open[0] flags: 0x8000 /bench/w000000
+   unique: 144, success, outsize: 32
+unique: 146, opcode: GETATTR (3), nodeid: 12, insize: 56, pid: 52191
+getattr[0] /bench/w000000
+   unique: 146, success, outsize: 120
+unique: 148, opcode: READ (15), nodeid: 12, insize: 80, pid: 52191
+read[0] 4096 bytes from 0 flags: 0x8000
+   read[0] 1024 bytes from 0
+   unique: 148, success, outsize: 1040
+unique: 150, opcode: RELEASE (18), nodeid: 12, insize: 64, pid: 0
+   unique: 150, success, outsize: 16
+unique: 152, opcode: UNLINK (10), nodeid: 2, insize: 48, pid: 52191
+unlink /bench/w000000
+   unique: 152, success, outsize: 16
+unique: 154, opcode: LOOKUP (1), nodeid: 2, insize: 58, pid: 52191
+LOOKUP /bench/__mark_read_begin
+getattr[NULL] /bench/__mark_read_begin
+   unique: 154, error: -2 (No such file or directory), outsize: 16
+unique: 156, opcode: FORGET (2), nodeid: 12, insize: 48, pid: 0
+FORGET 12/1
+DELETE: 12
+unique: 158, opcode: LOOKUP (1), nodeid: 2, insize: 48, pid: 52191
+LOOKUP /bench/f000006
+getattr[NULL] /bench/f000006
+   NODEID: 9
+   unique: 158, success, outsize: 144
+unique: 160, opcode: OPEN (14), nodeid: 9, insize: 48, pid: 52191
+open flags: 0x8000 /bench/f000006
+   open[0] flags: 0x8000 /bench/f000006
+   unique: 160, success, outsize: 32
+unique: 162, opcode: READ (15), nodeid: 9, insize: 80, pid: 52191
+read[0] 4096 bytes from 0 flags: 0x8000
+   read[0] 1024 bytes from 0
+   unique: 162, success, outsize: 1040
+unique: 164, opcode: RELEASE (18), nodeid: 9, insize: 64, pid: 0
+   unique: 164, success, outsize: 16
+unique: 166, opcode: LOOKUP (1), nodeid: 2, insize: 48, pid: 52191
+LOOKUP /bench/f000007
+getattr[NULL] /bench/f000007
+   NODEID: 10
+   unique: 166, success, outsize: 144
+unique: 168, opcode: OPEN (14), nodeid: 10, insize: 48, pid: 52191
+open flags: 0x8000 /bench/f000007
+   open[0] flags: 0x8000 /bench/f000007
+   unique: 168, success, outsize: 32
+unique: 170, opcode: READ (15), nodeid: 10, insize: 80, pid: 52191
+read[0] 4096 bytes from 0 flags: 0x8000
+   read[0] 1024 bytes from 0
+   unique: 170, success, outsize: 1040
+unique: 172, opcode: RELEASE (18), nodeid: 10, insize: 64, pid: 0
+   unique: 172, success, outsize: 16
+unique: 174, opcode: LOOKUP (1), nodeid: 2, insize: 48, pid: 52191
+LOOKUP /bench/f000008
+getattr[NULL] /bench/f000008
+   NODEID: 11
+   unique: 174, success, outsize: 144
+unique: 176, opcode: OPEN (14), nodeid: 11, insize: 48, pid: 52191
+open flags: 0x8000 /bench/f000008
+   open[0] flags: 0x8000 /bench/f000008
+   unique: 176, success, outsize: 32
+unique: 178, opcode: READ (15), nodeid: 11, insize: 80, pid: 52191
+read[0] 4096 bytes from 0 flags: 0x8000
+   read[0] 1024 bytes from 0
+   unique: 178, success, outsize: 1040
+unique: 180, opcode: RELEASE (18), nodeid: 11, insize: 64, pid: 0
+   unique: 180, success, outsize: 16
+unique: 182, opcode: LOOKUP (1), nodeid: 2, insize: 56, pid: 52191
+LOOKUP /bench/__mark_read_end
+getattr[NULL] /bench/__mark_read_end
+   unique: 182, error: -2 (No such file or directory), outsize: 16
+unique: 184, opcode: OPENDIR (27), nodeid: 2, insize: 48, pid: 52191
+   unique: 184, success, outsize: 32
+unique: 186, opcode: GETATTR (3), nodeid: 2, insize: 56, pid: 52191
+getattr[NULL] /bench
+   unique: 186, success, outsize: 120
+unique: 188, opcode: READDIRPLUS (44), nodeid: 2, insize: 80, pid: 52191
+readdirplus[0] from 0
+   unique: 188, success, outsize: 1776
+unique: 190, opcode: READDIR (28), nodeid: 2, insize: 80, pid: 52191
+   unique: 190, success, outsize: 16
+unique: 192, opcode: RELEASEDIR (29), nodeid: 2, insize: 64, pid: 0
+   unique: 192, success, outsize: 16
+unique: 194, opcode: LOOKUP (1), nodeid: 2, insize: 48, pid: 52191
+LOOKUP /bench/w000000
+getattr[NULL] /bench/w000000
+   unique: 194, error: -2 (No such file or directory), outsize: 16
+unique: 196, opcode: CREATE (35), nodeid: 2, insize: 64, pid: 52191
+create flags: 0x80c1 /bench/w000000 0100600 umask=0077
+   create[0] flags: 0x80c1 /bench/w000000
+getattr[0] /bench/w000000
+   NODEID: 13
+   unique: 196, success, outsize: 160
+unique: 198, opcode: WRITE (16), nodeid: 13, insize: 1104, pid: 52191
+write[0] 1024 bytes to 0 flags: 0x8001
+   write[0] 1024 bytes to 0
+   unique: 198, success, outsize: 24
+unique: 200, opcode: RELEASE (18), nodeid: 13, insize: 64, pid: 0
+   unique: 200, success, outsize: 16
+unique: 202, opcode: OPEN (14), nodeid: 13, insize: 48, pid: 52191
+open flags: 0x8000 /bench/w000000
+   open[0] flags: 0x8000 /bench/w000000
+   unique: 202, success, outsize: 32
+unique: 204, opcode: GETATTR (3), nodeid: 13, insize: 56, pid: 52191
+getattr[0] /bench/w000000
+   unique: 204, success, outsize: 120
+unique: 206, opcode: READ (15), nodeid: 13, insize: 80, pid: 52191
+read[0] 4096 bytes from 0 flags: 0x8000
+   read[0] 1024 bytes from 0
+   unique: 206, success, outsize: 1040
+unique: 208, opcode: RELEASE (18), nodeid: 13, insize: 64, pid: 0
+   unique: 208, success, outsize: 16
+unique: 210, opcode: UNLINK (10), nodeid: 2, insize: 48, pid: 52191
+unlink /bench/w000000
+   unique: 210, success, outsize: 16
+unique: 212, opcode: FORGET (2), nodeid: 13, insize: 48, pid: 0
+FORGET 13/1
+DELETE: 13
+unique: 214, opcode: LOOKUP (1), nodeid: 2, insize: 60, pid: 52191
+LOOKUP /bench/__mark_unlink_begin
+getattr[NULL] /bench/__mark_unlink_begin
+   unique: 214, error: -2 (No such file or directory), outsize: 16
+unique: 216, opcode: LOOKUP (1), nodeid: 2, insize: 48, pid: 52191
+LOOKUP /bench/f000006
+getattr[NULL] /bench/f000006
+   NODEID: 9
+   unique: 216, success, outsize: 144
+unique: 218, opcode: UNLINK (10), nodeid: 2, insize: 48, pid: 52191
+unlink /bench/f000006
+   unique: 218, success, outsize: 16
+unique: 220, opcode: FORGET (2), nodeid: 9, insize: 48, pid: 0
+FORGET 9/3
+DELETE: 9
+unique: 222, opcode: LOOKUP (1), nodeid: 2, insize: 48, pid: 52191
+LOOKUP /bench/f000007
+getattr[NULL] /bench/f000007
+   NODEID: 10
+   unique: 222, success, outsize: 144
+unique: 224, opcode: UNLINK (10), nodeid: 2, insize: 48, pid: 52191
+unlink /bench/f000007
+   unique: 224, success, outsize: 16
+unique: 226, opcode: FORGET (2), nodeid: 10, insize: 48, pid: 0
+FORGET 10/3
+DELETE: 10
+unique: 228, opcode: LOOKUP (1), nodeid: 2, insize: 48, pid: 52191
+LOOKUP /bench/f000008
+getattr[NULL] /bench/f000008
+   NODEID: 11
+   unique: 228, success, outsize: 144
+unique: 230, opcode: UNLINK (10), nodeid: 2, insize: 48, pid: 52191
+unlink /bench/f000008
+   unique: 230, success, outsize: 16
+unique: 232, opcode: FORGET (2), nodeid: 11, insize: 48, pid: 0
+FORGET 11/3
+DELETE: 11
+unique: 234, opcode: LOOKUP (1), nodeid: 2, insize: 58, pid: 52191
+LOOKUP /bench/__mark_unlink_end
+getattr[NULL] /bench/__mark_unlink_end
+   unique: 234, error: -2 (No such file or directory), outsize: 16
+unique: 236, opcode: OPENDIR (27), nodeid: 2, insize: 48, pid: 52191
+   unique: 236, success, outsize: 32
+unique: 238, opcode: GETATTR (3), nodeid: 2, insize: 56, pid: 52191
+getattr[NULL] /bench
+   unique: 238, success, outsize: 120
+unique: 240, opcode: READDIRPLUS (44), nodeid: 2, insize: 80, pid: 52191
+readdirplus[0] from 0
+   unique: 240, success, outsize: 1296
+unique: 242, opcode: READDIR (28), nodeid: 2, insize: 80, pid: 52191
+   unique: 242, success, outsize: 16
+unique: 244, opcode: RELEASEDIR (29), nodeid: 2, insize: 64, pid: 0
+   unique: 244, success, outsize: 16
+unique: 246, opcode: LOOKUP (1), nodeid: 2, insize: 48, pid: 52191
+LOOKUP /bench/f000006
+getattr[NULL] /bench/f000006
+   unique: 246, error: -2 (No such file or directory), outsize: 16
+unique: 248, opcode: LOOKUP (1), nodeid: 2, insize: 48, pid: 52191
+LOOKUP /bench/f000007
+getattr[NULL] /bench/f000007
+   unique: 248, error: -2 (No such file or directory), outsize: 16
+unique: 250, opcode: LOOKUP (1), nodeid: 2, insize: 48, pid: 52191
+LOOKUP /bench/f000008
+getattr[NULL] /bench/f000008
+   unique: 250, error: -2 (No such file or directory), outsize: 16
+unique: 252, opcode: OPENDIR (27), nodeid: 2, insize: 48, pid: 52191
+   unique: 252, success, outsize: 32
+unique: 254, opcode: GETATTR (3), nodeid: 2, insize: 56, pid: 52191
+getattr[NULL] /bench
+   unique: 254, success, outsize: 120
+unique: 256, opcode: READDIRPLUS (44), nodeid: 2, insize: 80, pid: 52191
+readdirplus[0] from 0
+   unique: 256, success, outsize: 1296
+unique: 258, opcode: READDIR (28), nodeid: 2, insize: 80, pid: 52191
+   unique: 258, success, outsize: 16
+unique: 260, opcode: RELEASEDIR (29), nodeid: 2, insize: 64, pid: 0
+   unique: 260, success, outsize: 16
+unique: 262, opcode: LOOKUP (1), nodeid: 2, insize: 48, pid: 52191
+LOOKUP /bench/f000000
+getattr[NULL] /bench/f000000
+   NODEID: 3
+   unique: 262, success, outsize: 144
+unique: 264, opcode: OPEN (14), nodeid: 3, insize: 48, pid: 52191
+open flags: 0x8000 /bench/f000000
+   open[0] flags: 0x8000 /bench/f000000
+   unique: 264, success, outsize: 32
+unique: 266, opcode: READ (15), nodeid: 3, insize: 80, pid: 52191
+read[0] 4096 bytes from 0 flags: 0x8000
+   read[0] 1024 bytes from 0
+   unique: 266, success, outsize: 1040
+unique: 268, opcode: RELEASE (18), nodeid: 3, insize: 64, pid: 0
+   unique: 268, success, outsize: 16
+unique: 270, opcode: LOOKUP (1), nodeid: 2, insize: 48, pid: 52191
+LOOKUP /bench/f000001
+getattr[NULL] /bench/f000001
+   NODEID: 4
+   unique: 270, success, outsize: 144
+unique: 272, opcode: OPEN (14), nodeid: 4, insize: 48, pid: 52191
+open flags: 0x8000 /bench/f000001
+   open[0] flags: 0x8000 /bench/f000001
+   unique: 272, success, outsize: 32
+unique: 274, opcode: READ (15), nodeid: 4, insize: 80, pid: 52191
+read[0] 4096 bytes from 0 flags: 0x8000
+   read[0] 1024 bytes from 0
+   unique: 274, success, outsize: 1040
+unique: 276, opcode: RELEASE (18), nodeid: 4, insize: 64, pid: 0
+   unique: 276, success, outsize: 16
+unique: 278, opcode: LOOKUP (1), nodeid: 2, insize: 48, pid: 52191
+LOOKUP /bench/f000002
+getattr[NULL] /bench/f000002
+   NODEID: 5
+   unique: 278, success, outsize: 144
+unique: 280, opcode: OPEN (14), nodeid: 5, insize: 48, pid: 52191
+open flags: 0x8000 /bench/f000002
+   open[0] flags: 0x8000 /bench/f000002
+   unique: 280, success, outsize: 32
+unique: 282, opcode: READ (15), nodeid: 5, insize: 80, pid: 52191
+read[0] 4096 bytes from 0 flags: 0x8000
+   read[0] 1024 bytes from 0
+   unique: 282, success, outsize: 1040
+unique: 284, opcode: RELEASE (18), nodeid: 5, insize: 64, pid: 0
+   unique: 284, success, outsize: 16
+unique: 286, opcode: LOOKUP (1), nodeid: 2, insize: 48, pid: 52191
+LOOKUP /bench/f000003
+getattr[NULL] /bench/f000003
+   NODEID: 6
+   unique: 286, success, outsize: 144
+unique: 288, opcode: OPEN (14), nodeid: 6, insize: 48, pid: 52191
+open flags: 0x8000 /bench/f000003
+   open[0] flags: 0x8000 /bench/f000003
+   unique: 288, success, outsize: 32
+unique: 290, opcode: READ (15), nodeid: 6, insize: 80, pid: 52191
+read[0] 4096 bytes from 0 flags: 0x8000
+   read[0] 1024 bytes from 0
+   unique: 290, success, outsize: 1040
+unique: 292, opcode: RELEASE (18), nodeid: 6, insize: 64, pid: 0
+   unique: 292, success, outsize: 16
+unique: 294, opcode: LOOKUP (1), nodeid: 2, insize: 48, pid: 52191
+LOOKUP /bench/f000004
+getattr[NULL] /bench/f000004
+   NODEID: 7
+   unique: 294, success, outsize: 144
+unique: 296, opcode: OPEN (14), nodeid: 7, insize: 48, pid: 52191
+open flags: 0x8000 /bench/f000004
+   open[0] flags: 0x8000 /bench/f000004
+   unique: 296, success, outsize: 32
+unique: 298, opcode: READ (15), nodeid: 7, insize: 80, pid: 52191
+read[0] 4096 bytes from 0 flags: 0x8000
+   read[0] 1024 bytes from 0
+   unique: 298, success, outsize: 1040
+unique: 300, opcode: RELEASE (18), nodeid: 7, insize: 64, pid: 0
+   unique: 300, success, outsize: 16
+unique: 302, opcode: LOOKUP (1), nodeid: 2, insize: 48, pid: 52191
+LOOKUP /bench/f000005
+getattr[NULL] /bench/f000005
+   NODEID: 8
+   unique: 302, success, outsize: 144
+unique: 304, opcode: OPEN (14), nodeid: 8, insize: 48, pid: 52191
+open flags: 0x8000 /bench/f000005
+   open[0] flags: 0x8000 /bench/f000005
+   unique: 304, success, outsize: 32
+unique: 306, opcode: READ (15), nodeid: 8, insize: 80, pid: 52191
+read[0] 4096 bytes from 0 flags: 0x8000
+   read[0] 1024 bytes from 0
+   unique: 306, success, outsize: 1040
+unique: 308, opcode: RELEASE (18), nodeid: 8, insize: 64, pid: 0
+   unique: 308, success, outsize: 16
+unique: 310, opcode: RELEASEDIR (29), nodeid: 2, insize: 64, pid: 0
+   unique: 310, success, outsize: 16
+GrayFS Booting...
+Grayfs Up and Running!
+### daemon exit status 0

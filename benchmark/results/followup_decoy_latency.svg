@@ -1,0 +1,396 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1154" height="390" viewBox="0 0 1154 390" role="img" aria-labelledby="t d">
+<style>svg{--surface:#ffffff;--ink:#191919;--ink2:#666666;--grid:#e7e7e7;--axis:#c2c2c2;--s1:#257de0;--s2:#f47230;--s3:#00b894} @media (prefers-color-scheme: dark){svg{--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--s1:#338ced;--s2:#e76624;--s3:#00a888}} text{font-family:system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif} .ink{fill:var(--ink)} .ink2{fill:var(--ink2)}</style>
+<title id="t">Latency by where the existing files are kept</title><desc id="d">No other files; 16,000 files in a sibling directory; 16,000 files in the timed directory. Dots: trials; line: median.</desc>
+<rect width="100%" height="100%" fill="var(--surface)"/>
+<text x="18" y="24" class="ink" font-size="15" font-weight="600">Latency by where the existing files are kept</text>
+<text x="18" y="42" class="ink2" font-size="12">No other files; 16,000 files in a sibling directory; 16,000 files in the timed directory. Dots: trials; line: median.</text>
+<line x1="18" y1="64" x2="36" y2="64" stroke="var(--s1)" stroke-width="2" stroke-linecap="round"/>
+<circle cx="27" cy="64" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/>
+<text x="42" y="68" class="ink" font-size="12">GrayFS</text>
+<line x1="107" y1="64" x2="125" y2="64" stroke="var(--s2)" stroke-width="2" stroke-linecap="round"/>
+<circle cx="116" cy="64" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/>
+<text x="131" y="68" class="ink" font-size="12">tmpfs</text>
+<line x1="189" y1="64" x2="207" y2="64" stroke="var(--s3)" stroke-width="2" stroke-linecap="round"/>
+<circle cx="198" cy="64" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/>
+<text x="213" y="68" class="ink" font-size="12">ext4</text>
+<text x="58" y="94" class="ink" font-size="13" font-weight="600">create + write 1 KiB + close</text>
+<line x1="58" y1="338.0" x2="358" y2="338.0" stroke="var(--grid)" stroke-width="1"/>
+<text x="52" y="342.0" class="ink2" font-size="11" text-anchor="end" style="font-variant-numeric:tabular-nums">1</text>
+<line x1="58" y1="314.9" x2="358" y2="314.9" stroke="var(--grid)" stroke-width="1"/>
+<text x="52" y="318.9" class="ink2" font-size="11" text-anchor="end" style="font-variant-numeric:tabular-nums">2</text>
+<line x1="58" y1="284.4" x2="358" y2="284.4" stroke="var(--grid)" stroke-width="1"/>
+<text x="52" y="288.4" class="ink2" font-size="11" text-anchor="end" style="font-variant-numeric:tabular-nums">5</text>
+<line x1="58" y1="261.3" x2="358" y2="261.3" stroke="var(--grid)" stroke-width="1"/>
+<text x="52" y="265.3" class="ink2" font-size="11" text-anchor="end" style="font-variant-numeric:tabular-nums">10</text>
+<line x1="58" y1="238.3" x2="358" y2="238.3" stroke="var(--grid)" stroke-width="1"/>
+<text x="52" y="242.3" class="ink2" font-size="11" text-anchor="end" style="font-variant-numeric:tabular-nums">20</text>
+<line x1="58" y1="207.7" x2="358" y2="207.7" stroke="var(--grid)" stroke-width="1"/>
+<text x="52" y="211.7" class="ink2" font-size="11" text-anchor="end" style="font-variant-numeric:tabular-nums">50</text>
+<line x1="58" y1="184.7" x2="358" y2="184.7" stroke="var(--grid)" stroke-width="1"/>
+<text x="52" y="188.7" class="ink2" font-size="11" text-anchor="end" style="font-variant-numeric:tabular-nums">100</text>
+<line x1="58" y1="161.6" x2="358" y2="161.6" stroke="var(--grid)" stroke-width="1"/>
+<text x="52" y="165.6" class="ink2" font-size="11" text-anchor="end" style="font-variant-numeric:tabular-nums">200</text>
+<line x1="58" y1="131.1" x2="358" y2="131.1" stroke="var(--grid)" stroke-width="1"/>
+<text x="52" y="135.1" class="ink2" font-size="11" text-anchor="end" style="font-variant-numeric:tabular-nums">500</text>
+<line x1="58" y1="108.0" x2="358" y2="108.0" stroke="var(--grid)" stroke-width="1"/>
+<text x="52" y="112.0" class="ink2" font-size="11" text-anchor="end" style="font-variant-numeric:tabular-nums">1,000</text>
+<line x1="58" y1="338" x2="358" y2="338" stroke="var(--axis)" stroke-width="1"/>
+<line x1="58.0" y1="338" x2="58.0" y2="342" stroke="var(--axis)" stroke-width="1"/>
+<text x="58.0" y="355" class="ink2" font-size="11" text-anchor="middle" style="font-variant-numeric:tabular-nums">empty</text>
+<line x1="208.0" y1="338" x2="208.0" y2="342" stroke="var(--axis)" stroke-width="1"/>
+<text x="208.0" y="355" class="ink2" font-size="11" text-anchor="middle" style="font-variant-numeric:tabular-nums">16K in sibling</text>
+<line x1="358.0" y1="338" x2="358.0" y2="342" stroke="var(--axis)" stroke-width="1"/>
+<text x="358.0" y="355" class="ink2" font-size="11" text-anchor="middle" style="font-variant-numeric:tabular-nums">16K in dir</text>
+<circle cx="58.0" cy="211.6" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="58.0" cy="211.8" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="58.0" cy="211.8" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="58.0" cy="211.8" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="58.0" cy="211.7" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="58.0" cy="211.5" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="58.0" cy="211.9" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="58.0" cy="211.7" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="58.0" cy="211.8" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="58.0" cy="211.8" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="208.0" cy="210.8" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="208.0" cy="211.2" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="208.0" cy="211.1" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="208.0" cy="211.0" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="208.0" cy="210.9" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="208.0" cy="211.2" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="208.0" cy="210.9" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="208.0" cy="211.1" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="208.0" cy="211.0" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="208.0" cy="211.1" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="358.0" cy="129.4" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="358.0" cy="129.5" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="358.0" cy="129.4" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="358.0" cy="129.5" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="358.0" cy="129.5" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="358.0" cy="129.5" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="358.0" cy="129.5" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="358.0" cy="129.5" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="358.0" cy="129.6" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="358.0" cy="129.4" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<polyline fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="58.0,211.8 208.0,211.0 358.0,129.5"/>
+<circle cx="58.0" cy="211.8" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"><title>GrayFS, x=0: median 44.3 us (min 44.1, max 44.7; 10 trials)</title></circle>
+<circle cx="208.0" cy="211.0" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"><title>GrayFS, x=1: median 45.3 us (min 45, max 45.7; 10 trials)</title></circle>
+<circle cx="358.0" cy="129.5" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"><title>GrayFS, x=2: median 525 us (min 523, max 526; 10 trials)</title></circle>
+<circle cx="58.0" cy="277.0" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="58.0" cy="276.7" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="58.0" cy="278.7" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="58.0" cy="276.3" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="58.0" cy="276.5" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="58.0" cy="276.2" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="58.0" cy="275.6" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="58.0" cy="277.0" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="58.0" cy="276.5" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="58.0" cy="276.5" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="208.0" cy="276.4" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="208.0" cy="276.2" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="208.0" cy="276.8" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="208.0" cy="276.7" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="208.0" cy="275.7" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="208.0" cy="276.5" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="208.0" cy="276.0" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="208.0" cy="276.4" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="208.0" cy="276.4" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="208.0" cy="277.5" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="358.0" cy="276.8" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="358.0" cy="278.7" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="358.0" cy="276.5" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="358.0" cy="276.4" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="358.0" cy="276.2" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="358.0" cy="275.8" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="358.0" cy="277.7" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="358.0" cy="276.2" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="358.0" cy="274.7" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="358.0" cy="276.4" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<polyline fill="none" stroke="var(--s2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="58.0,276.5 208.0,276.4 358.0,276.4"/>
+<circle cx="58.0" cy="276.5" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"><title>tmpfs, x=0: median 6.34 us (min 5.94, max 6.51; 10 trials)</title></circle>
+<circle cx="208.0" cy="276.4" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"><title>tmpfs, x=1: median 6.35 us (min 6.16, max 6.49; 10 trials)</title></circle>
+<circle cx="358.0" cy="276.4" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"><title>tmpfs, x=2: median 6.35 us (min 5.94, max 6.69; 10 trials)</title></circle>
+<circle cx="58.0" cy="262.2" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="58.0" cy="262.3" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="58.0" cy="262.5" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="58.0" cy="264.4" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="58.0" cy="262.2" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="58.0" cy="261.0" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="58.0" cy="261.1" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="58.0" cy="262.2" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="58.0" cy="262.5" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="58.0" cy="262.3" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="208.0" cy="262.1" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="208.0" cy="262.1" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="208.0" cy="262.2" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="208.0" cy="262.3" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="208.0" cy="261.9" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="208.0" cy="261.4" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="208.0" cy="262.5" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="208.0" cy="262.1" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="208.0" cy="262.4" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="208.0" cy="262.1" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="358.0" cy="261.1" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="358.0" cy="261.2" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="358.0" cy="260.9" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="358.0" cy="261.0" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="358.0" cy="260.9" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="358.0" cy="260.7" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="358.0" cy="259.8" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="358.0" cy="260.8" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="358.0" cy="261.3" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="358.0" cy="259.9" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<polyline fill="none" stroke="var(--s3)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="58.0,262.2 208.0,262.1 358.0,260.9"/>
+<circle cx="58.0" cy="262.2" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"><title>ext4, x=0: median 9.73 us (min 9.11, max 10.1; 10 trials)</title></circle>
+<circle cx="208.0" cy="262.1" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"><title>ext4, x=1: median 9.77 us (min 9.65, max 9.97; 10 trials)</title></circle>
+<circle cx="358.0" cy="260.9" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"><title>ext4, x=2: median 10.1 us (min 10, max 10.5; 10 trials)</title></circle>
+<text x="365.0" y="133.5" class="ink" font-size="11">GrayFS</text>
+<text x="365.0" y="264.9" class="ink" font-size="11">ext4</text>
+<text x="365.0" y="280.4" class="ink" font-size="11">tmpfs</text>
+<text x="424" y="94" class="ink" font-size="13" font-weight="600">open + read + close</text>
+<line x1="424" y1="338.0" x2="724" y2="338.0" stroke="var(--grid)" stroke-width="1"/>
+<line x1="424" y1="314.9" x2="724" y2="314.9" stroke="var(--grid)" stroke-width="1"/>
+<line x1="424" y1="284.4" x2="724" y2="284.4" stroke="var(--grid)" stroke-width="1"/>
+<line x1="424" y1="261.3" x2="724" y2="261.3" stroke="var(--grid)" stroke-width="1"/>
+<line x1="424" y1="238.3" x2="724" y2="238.3" stroke="var(--grid)" stroke-width="1"/>
+<line x1="424" y1="207.7" x2="724" y2="207.7" stroke="var(--grid)" stroke-width="1"/>
+<line x1="424" y1="184.7" x2="724" y2="184.7" stroke="var(--grid)" stroke-width="1"/>
+<line x1="424" y1="161.6" x2="724" y2="161.6" stroke="var(--grid)" stroke-width="1"/>
+<line x1="424" y1="131.1" x2="724" y2="131.1" stroke="var(--grid)" stroke-width="1"/>
+<line x1="424" y1="108.0" x2="724" y2="108.0" stroke="var(--grid)" stroke-width="1"/>
+<line x1="424" y1="338" x2="724" y2="338" stroke="var(--axis)" stroke-width="1"/>
+<line x1="424.0" y1="338" x2="424.0" y2="342" stroke="var(--axis)" stroke-width="1"/>
+<text x="424.0" y="355" class="ink2" font-size="11" text-anchor="middle" style="font-variant-numeric:tabular-nums">empty</text>
+<line x1="574.0" y1="338" x2="574.0" y2="342" stroke="var(--axis)" stroke-width="1"/>
+<text x="574.0" y="355" class="ink2" font-size="11" text-anchor="middle" style="font-variant-numeric:tabular-nums">16K in sibling</text>
+<line x1="724.0" y1="338" x2="724.0" y2="342" stroke="var(--axis)" stroke-width="1"/>
+<text x="724.0" y="355" class="ink2" font-size="11" text-anchor="middle" style="font-variant-numeric:tabular-nums">16K in dir</text>
+<circle cx="424.0" cy="220.3" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="424.0" cy="220.3" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="424.0" cy="220.3" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="424.0" cy="220.3" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="424.0" cy="220.2" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="424.0" cy="220.7" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="424.0" cy="220.3" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="424.0" cy="220.3" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="424.0" cy="220.2" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="424.0" cy="220.0" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="574.0" cy="220.7" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="574.0" cy="221.2" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="574.0" cy="221.0" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="574.0" cy="221.2" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="574.0" cy="221.1" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="574.0" cy="221.3" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="574.0" cy="221.0" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="574.0" cy="221.3" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="574.0" cy="221.2" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="574.0" cy="221.2" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="724.0" cy="144.9" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="724.0" cy="144.8" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="724.0" cy="144.7" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="724.0" cy="144.9" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="724.0" cy="144.9" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="724.0" cy="144.7" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="724.0" cy="144.8" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="724.0" cy="144.7" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="724.0" cy="144.8" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="724.0" cy="144.9" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<polyline fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="424.0,220.3 574.0,221.2 724.0,144.8"/>
+<circle cx="424.0" cy="220.3" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"><title>GrayFS, x=0: median 34.3 us (min 33.9, max 34.6; 10 trials)</title></circle>
+<circle cx="574.0" cy="221.2" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"><title>GrayFS, x=1: median 33.4 us (min 33.3, max 33.9; 10 trials)</title></circle>
+<circle cx="724.0" cy="144.8" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"><title>GrayFS, x=2: median 331 us (min 330, max 332; 10 trials)</title></circle>
+<circle cx="424.0" cy="321.5" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="424.0" cy="320.9" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="424.0" cy="322.0" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="424.0" cy="321.6" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="424.0" cy="321.7" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="424.0" cy="322.0" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="424.0" cy="321.3" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="424.0" cy="321.4" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="424.0" cy="321.3" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="424.0" cy="321.3" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="574.0" cy="322.5" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="574.0" cy="322.6" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="574.0" cy="322.9" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="574.0" cy="321.7" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="574.0" cy="322.0" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="574.0" cy="322.5" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="574.0" cy="322.1" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="574.0" cy="322.8" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="574.0" cy="322.4" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="574.0" cy="321.8" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="724.0" cy="322.7" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="724.0" cy="320.9" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="724.0" cy="322.3" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="724.0" cy="322.3" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="724.0" cy="322.3" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="724.0" cy="322.4" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="724.0" cy="322.5" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="724.0" cy="322.5" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="724.0" cy="322.8" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="724.0" cy="321.1" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<polyline fill="none" stroke="var(--s2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="424.0,321.4 574.0,322.4 724.0,322.4"/>
+<circle cx="424.0" cy="321.4" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"><title>tmpfs, x=0: median 1.64 us (min 1.62, max 1.67; 10 trials)</title></circle>
+<circle cx="574.0" cy="322.4" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"><title>tmpfs, x=1: median 1.6 us (min 1.57, max 1.63; 10 trials)</title></circle>
+<circle cx="724.0" cy="322.4" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"><title>tmpfs, x=2: median 1.6 us (min 1.58, max 1.67; 10 trials)</title></circle>
+<circle cx="424.0" cy="317.7" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="424.0" cy="317.6" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="424.0" cy="318.1" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="424.0" cy="318.0" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="424.0" cy="317.0" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="424.0" cy="317.9" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="424.0" cy="318.2" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="424.0" cy="318.0" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="424.0" cy="318.0" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="424.0" cy="317.7" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="574.0" cy="319.2" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="574.0" cy="318.3" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="574.0" cy="318.2" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="574.0" cy="318.0" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="574.0" cy="318.2" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="574.0" cy="318.5" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="574.0" cy="318.8" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="574.0" cy="318.7" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="574.0" cy="318.6" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="574.0" cy="318.4" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="724.0" cy="318.6" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="724.0" cy="318.7" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="724.0" cy="318.3" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="724.0" cy="318.3" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="724.0" cy="318.0" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="724.0" cy="318.7" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="724.0" cy="318.6" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="724.0" cy="318.7" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="724.0" cy="318.7" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="724.0" cy="318.3" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<polyline fill="none" stroke="var(--s3)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="424.0,317.9 574.0,318.4 724.0,318.6"/>
+<circle cx="424.0" cy="317.9" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"><title>ext4, x=0: median 1.83 us (min 1.81, max 1.88; 10 trials)</title></circle>
+<circle cx="574.0" cy="318.4" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"><title>ext4, x=1: median 1.8 us (min 1.76, max 1.82; 10 trials)</title></circle>
+<circle cx="724.0" cy="318.6" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"><title>ext4, x=2: median 1.79 us (min 1.78, max 1.82; 10 trials)</title></circle>
+<text x="731.0" y="148.8" class="ink" font-size="11">GrayFS</text>
+<text x="731.0" y="322.6" class="ink" font-size="11">ext4</text>
+<text x="790" y="94" class="ink" font-size="13" font-weight="600">unlink</text>
+<line x1="790" y1="338.0" x2="1090" y2="338.0" stroke="var(--grid)" stroke-width="1"/>
+<line x1="790" y1="314.9" x2="1090" y2="314.9" stroke="var(--grid)" stroke-width="1"/>
+<line x1="790" y1="284.4" x2="1090" y2="284.4" stroke="var(--grid)" stroke-width="1"/>
+<line x1="790" y1="261.3" x2="1090" y2="261.3" stroke="var(--grid)" stroke-width="1"/>
+<line x1="790" y1="238.3" x2="1090" y2="238.3" stroke="var(--grid)" stroke-width="1"/>
+<line x1="790" y1="207.7" x2="1090" y2="207.7" stroke="var(--grid)" stroke-width="1"/>
+<line x1="790" y1="184.7" x2="1090" y2="184.7" stroke="var(--grid)" stroke-width="1"/>
+<line x1="790" y1="161.6" x2="1090" y2="161.6" stroke="var(--grid)" stroke-width="1"/>
+<line x1="790" y1="131.1" x2="1090" y2="131.1" stroke="var(--grid)" stroke-width="1"/>
+<line x1="790" y1="108.0" x2="1090" y2="108.0" stroke="var(--grid)" stroke-width="1"/>
+<line x1="790" y1="338" x2="1090" y2="338" stroke="var(--axis)" stroke-width="1"/>
+<line x1="790.0" y1="338" x2="790.0" y2="342" stroke="var(--axis)" stroke-width="1"/>
+<text x="790.0" y="355" class="ink2" font-size="11" text-anchor="middle" style="font-variant-numeric:tabular-nums">empty</text>
+<line x1="940.0" y1="338" x2="940.0" y2="342" stroke="var(--axis)" stroke-width="1"/>
+<text x="940.0" y="355" class="ink2" font-size="11" text-anchor="middle" style="font-variant-numeric:tabular-nums">16K in sibling</text>
+<line x1="1090.0" y1="338" x2="1090.0" y2="342" stroke="var(--axis)" stroke-width="1"/>
+<text x="1090.0" y="355" class="ink2" font-size="11" text-anchor="middle" style="font-variant-numeric:tabular-nums">16K in dir</text>
+<circle cx="790.0" cy="264.6" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="790.0" cy="264.2" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="790.0" cy="264.2" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="790.0" cy="264.9" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="790.0" cy="265.0" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="790.0" cy="264.1" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="790.0" cy="264.7" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="790.0" cy="264.9" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="790.0" cy="264.0" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="790.0" cy="264.1" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="940.0" cy="264.2" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="940.0" cy="264.9" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="940.0" cy="264.5" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="940.0" cy="264.7" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="940.0" cy="264.8" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="940.0" cy="264.7" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="940.0" cy="265.1" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="940.0" cy="264.8" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="940.0" cy="264.8" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="940.0" cy="264.8" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="1090.0" cy="151.6" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="1090.0" cy="151.6" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="1090.0" cy="151.7" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="1090.0" cy="151.7" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="1090.0" cy="151.7" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="1090.0" cy="151.7" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="1090.0" cy="151.7" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="1090.0" cy="151.7" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="1090.0" cy="151.7" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<circle cx="1090.0" cy="151.7" r="2.5" fill="var(--s1)" fill-opacity="0.45"/>
+<polyline fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="790.0,264.4 940.0,264.8 1090.0,151.7"/>
+<circle cx="790.0" cy="264.4" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"><title>GrayFS, x=0: median 9.12 us (min 8.96, max 9.23; 10 trials)</title></circle>
+<circle cx="940.0" cy="264.8" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"><title>GrayFS, x=1: median 9.02 us (min 8.93, max 9.18; 10 trials)</title></circle>
+<circle cx="1090.0" cy="151.7" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"><title>GrayFS, x=2: median 269 us (min 269, max 270; 10 trials)</title></circle>
+<circle cx="790.0" cy="318.8" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="790.0" cy="320.2" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="790.0" cy="320.4" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="790.0" cy="319.5" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="790.0" cy="320.3" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="790.0" cy="319.6" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="790.0" cy="318.4" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="790.0" cy="314.1" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="790.0" cy="319.1" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="790.0" cy="319.0" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="940.0" cy="315.5" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="940.0" cy="321.7" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="940.0" cy="314.8" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="940.0" cy="319.4" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="940.0" cy="320.8" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="940.0" cy="321.1" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="940.0" cy="320.1" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="940.0" cy="319.7" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="940.0" cy="320.4" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="940.0" cy="320.4" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="1090.0" cy="315.3" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="1090.0" cy="318.9" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="1090.0" cy="320.0" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="1090.0" cy="320.3" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="1090.0" cy="320.9" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="1090.0" cy="319.1" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="1090.0" cy="319.8" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="1090.0" cy="321.4" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="1090.0" cy="320.9" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<circle cx="1090.0" cy="319.9" r="2.5" fill="var(--s2)" fill-opacity="0.45"/>
+<polyline fill="none" stroke="var(--s2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="790.0,319.3 940.0,320.3 1090.0,320.0"/>
+<circle cx="790.0" cy="319.3" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"><title>tmpfs, x=0: median 1.75 us (min 1.7, max 2.05; 10 trials)</title></circle>
+<circle cx="940.0" cy="320.3" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"><title>tmpfs, x=1: median 1.7 us (min 1.63, max 2.01; 10 trials)</title></circle>
+<circle cx="1090.0" cy="320.0" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"><title>tmpfs, x=2: median 1.72 us (min 1.65, max 1.98; 10 trials)</title></circle>
+<circle cx="790.0" cy="286.1" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="790.0" cy="286.3" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="790.0" cy="286.0" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="790.0" cy="286.0" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="790.0" cy="284.4" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="790.0" cy="286.0" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="790.0" cy="285.9" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="790.0" cy="285.0" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="790.0" cy="285.9" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="790.0" cy="286.2" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="940.0" cy="286.8" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="940.0" cy="283.9" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="940.0" cy="286.4" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="940.0" cy="286.1" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="940.0" cy="286.7" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="940.0" cy="286.6" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="940.0" cy="286.8" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="940.0" cy="286.4" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="940.0" cy="286.7" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="940.0" cy="286.5" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="1090.0" cy="278.7" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="1090.0" cy="280.6" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="1090.0" cy="280.1" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="1090.0" cy="279.5" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="1090.0" cy="280.8" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="1090.0" cy="279.4" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="1090.0" cy="280.6" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="1090.0" cy="280.8" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="1090.0" cy="280.4" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<circle cx="1090.0" cy="280.6" r="2.5" fill="var(--s3)" fill-opacity="0.45"/>
+<polyline fill="none" stroke="var(--s3)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="790.0,286.0 940.0,286.6 1090.0,280.5"/>
+<circle cx="790.0" cy="286.0" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"><title>ext4, x=0: median 4.77 us (min 4.72, max 5; 10 trials)</title></circle>
+<circle cx="940.0" cy="286.6" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"><title>ext4, x=1: median 4.69 us (min 4.66, max 5.07; 10 trials)</title></circle>
+<circle cx="1090.0" cy="280.5" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"><title>ext4, x=2: median 5.63 us (min 5.58, max 5.94; 10 trials)</title></circle>
+<text x="1097.0" y="155.7" class="ink" font-size="11">GrayFS</text>
+<text x="1097.0" y="284.5" class="ink" font-size="11">ext4</text>
+<text x="1097.0" y="324.0" class="ink" font-size="11">tmpfs</text>
+<text x="574" y="376" class="ink2" font-size="12" text-anchor="middle">where the existing files are (timed directory empty / files in a sibling directory / files in the timed directory)</text>
+<text transform="translate(14,223) rotate(-90)" class="ink2" font-size="12" text-anchor="middle">mean latency per operation (us, log scale)</text>
+</svg>
