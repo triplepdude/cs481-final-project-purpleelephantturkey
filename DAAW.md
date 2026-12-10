@@ -18,7 +18,7 @@ LS I ACKNOWLEDGE THAT I USED GENERATIVE AI TO COMPLETE THIS ASSIGNMENT.
 
 
 SIGNATURE:___LEONARDO SABETTA___DATE: __09DEC2026____
-
+ 
 
 If you select the first option (sources that need to be documented), submit your documentation in the format below either here or in code comments near the location of assistance:
 
